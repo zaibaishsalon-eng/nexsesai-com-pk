@@ -1,0 +1,131 @@
+import { useEffect, useState } from "react";
+import { AppShell } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { Loader2, Sparkles, Download, ImageIcon } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+
+const styles = [
+  { value: "default", label: "Default" },
+  { value: "photorealistic", label: "Photorealistic" },
+  { value: "cinematic", label: "Cinematic" },
+  { value: "anime", label: "Anime" },
+  { value: "3D render", label: "3D Render" },
+  { value: "watercolor", label: "Watercolor" },
+  { value: "cyberpunk neon", label: "Cyberpunk" },
+  { value: "minimalist line art", label: "Minimalist" },
+];
+
+interface Img { id: string; prompt: string; style: string | null; image_url: string }
+
+const Images = () => {
+  const { user } = useAuth();
+  const [prompt, setPrompt] = useState("");
+  const [style, setStyle] = useState("default");
+  const [loading, setLoading] = useState(false);
+  const [gallery, setGallery] = useState<Img[]>([]);
+
+  useEffect(() => { load(); }, []);
+  const load = async () => {
+    const { data } = await supabase.from("generated_images").select("*").order("created_at", { ascending: false }).limit(40);
+    setGallery(data ?? []);
+  };
+
+  const generate = async () => {
+    const p = prompt.trim();
+    if (!p || !user) return;
+    if (p.length > 1000) { toast.error("Prompt too long"); return; }
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-image", { body: { prompt: p, style } });
+      if (error) throw error;
+      if ((data as any)?.error) throw new Error((data as any).error);
+      const url = (data as any).image_url as string;
+      await supabase.from("generated_images").insert({ user_id: user.id, prompt: p, style, image_url: url });
+      toast.success("Image generated!");
+      setPrompt("");
+      load();
+    } catch (e: any) {
+      toast.error(e.message || "Generation failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const download = (img: Img) => {
+    const a = document.createElement("a");
+    a.href = img.image_url;
+    a.download = `nexses-${img.id}.png`;
+    a.click();
+  };
+
+  return (
+    <AppShell>
+      <div className="h-full overflow-y-auto">
+        <div className="max-w-5xl mx-auto px-4 md:px-8 py-8 space-y-8">
+          <div className="space-y-2">
+            <h1 className="font-display text-3xl md:text-4xl font-bold">AI Image Studio</h1>
+            <p className="text-muted-foreground">Describe anything. Watch it materialize.</p>
+          </div>
+
+          <div className="glass-strong rounded-2xl p-5 space-y-4">
+            <Textarea value={prompt} onChange={(e) => setPrompt(e.target.value)}
+              placeholder="A neon koi swimming through a digital ocean of stars…"
+              rows={3} className="bg-secondary/50 resize-none" />
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Select value={style} onValueChange={setStyle}>
+                <SelectTrigger className="bg-secondary/50 sm:w-56"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {styles.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Button onClick={generate} disabled={loading || !prompt.trim()}
+                className="bg-gradient-primary text-primary-foreground border-0 glow flex-1 sm:flex-none">
+                {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Generating…</> :
+                          <><Sparkles className="w-4 h-4 mr-2" />Generate</>}
+              </Button>
+            </div>
+          </div>
+
+          {loading && (
+            <div className="aspect-square max-w-md mx-auto rounded-2xl glass animate-shimmer flex items-center justify-center">
+              <div className="text-center space-y-2">
+                <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
+                <p className="text-sm text-muted-foreground">Painting your vision…</p>
+              </div>
+            </div>
+          )}
+
+          <div>
+            <h2 className="font-display text-xl font-semibold mb-4">Gallery</h2>
+            {gallery.length === 0 ? (
+              <div className="glass rounded-2xl p-12 text-center">
+                <ImageIcon className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                <p className="text-muted-foreground">Your creations will appear here</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {gallery.map((img) => (
+                  <div key={img.id} className="group relative rounded-2xl overflow-hidden glass animate-fade-in-up">
+                    <img src={img.image_url} alt={img.prompt} className="w-full aspect-square object-cover" loading="lazy" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-4">
+                      <p className="text-xs line-clamp-2 mb-2">{img.prompt}</p>
+                      <Button size="sm" variant="outline" onClick={() => download(img)} className="glass">
+                        <Download className="w-3 h-3 mr-1" />Download
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </AppShell>
+  );
+};
+
+export default Images;
