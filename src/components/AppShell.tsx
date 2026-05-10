@@ -1,0 +1,107 @@
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Sparkles, Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useEffect, useState } from "react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+
+interface Conv { id: string; title: string; updated_at: string }
+
+export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
+  children: React.ReactNode;
+  currentConvId?: string | null;
+  onSelectConv?: (id: string) => void;
+  onNewConv?: () => void;
+}) => {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [convs, setConvs] = useState<Conv[]>([]);
+
+  useEffect(() => {
+    if (pathname.startsWith("/chat")) loadConvs();
+  }, [pathname, currentConvId]);
+
+  const loadConvs = async () => {
+    const { data } = await supabase.from("conversations").select("id,title,updated_at").order("updated_at", { ascending: false }).limit(50);
+    setConvs(data ?? []);
+  };
+
+  const signOut = async () => { await supabase.auth.signOut(); navigate("/"); };
+
+  const navItems = [
+    { to: "/chat", label: "Chat", icon: MessageSquare },
+    { to: "/images", label: "Images", icon: ImageIcon },
+    { to: "/settings", label: "Settings", icon: Settings },
+  ];
+
+  const Sidebar = (
+    <aside className="w-72 h-full glass-strong border-r border-border flex flex-col">
+      <Link to="/" className="p-5 flex items-center gap-2 border-b border-border">
+        <div className="w-8 h-8 rounded-xl bg-gradient-primary glow flex items-center justify-center">
+          <Sparkles className="w-4 h-4 text-primary-foreground" />
+        </div>
+        <span className="font-display font-bold text-xl text-gradient">Nexses</span>
+      </Link>
+
+      <nav className="p-3 space-y-1">
+        {navItems.map((it) => {
+          const active = pathname.startsWith(it.to);
+          return (
+            <Link key={it.to} to={it.to}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                active ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+              }`}>
+              <it.icon className="w-4 h-4" />{it.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {pathname.startsWith("/chat") && (
+        <>
+          <div className="px-3">
+            <Button onClick={onNewConv} variant="outline" className="w-full justify-start gap-2 bg-gradient-primary text-primary-foreground border-0 hover:opacity-90">
+              <Plus className="w-4 h-4" /> New chat
+            </Button>
+          </div>
+          <ScrollArea className="flex-1 px-3 py-3">
+            <div className="text-xs uppercase tracking-wider text-muted-foreground px-2 mb-2">History</div>
+            <div className="space-y-1">
+              {convs.map((c) => (
+                <button key={c.id} onClick={() => onSelectConv?.(c.id)}
+                  className={`w-full text-left px-3 py-2 rounded-lg text-sm truncate transition-colors ${
+                    currentConvId === c.id ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                  }`}>
+                  {c.title}
+                </button>
+              ))}
+              {convs.length === 0 && <p className="text-xs text-muted-foreground px-2">No conversations yet</p>}
+            </div>
+          </ScrollArea>
+        </>
+      )}
+
+      <div className="p-3 border-t border-border mt-auto">
+        <Button onClick={signOut} variant="ghost" className="w-full justify-start gap-2 text-muted-foreground">
+          <LogOut className="w-4 h-4" /> Sign out
+        </Button>
+      </div>
+    </aside>
+  );
+
+  return (
+    <div className="flex h-screen w-full overflow-hidden">
+      <div className="hidden md:flex">{Sidebar}</div>
+      <div className="md:hidden absolute top-3 left-3 z-50">
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="outline" size="icon" className="glass"><Menu className="w-4 h-4" /></Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="p-0 w-72">{Sidebar}</SheetContent>
+        </Sheet>
+      </div>
+      <main className="flex-1 overflow-hidden">{children}</main>
+    </div>
+  );
+};
