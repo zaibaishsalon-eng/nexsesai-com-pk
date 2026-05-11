@@ -24,7 +24,7 @@ const App = () => (
           <Route path="/auth" element={<Auth />} />
           <Route path="/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
           <Route path="/images" element={<ProtectedRoute><Images /></ProtectedRoute>} />
-          <Route path="/videos" element={<ProtectedRoute><Videos /></ProtectedRoute>} />
+          
           <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
