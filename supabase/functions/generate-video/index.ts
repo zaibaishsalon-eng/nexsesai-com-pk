@@ -25,13 +25,18 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
     const { data: { user }, error: authError } = await supabase.auth.getUser(jwt);
     if (authError || !user) return json({ error: "Unauthorized" }, 401);
 
-    const token = Deno.env.get("REPLICATE_API_TOKEN")?.trim();
-    if (!token) return json({ error: "REPLICATE_API_TOKEN missing" }, 500);
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("replicate_api_token")
+      .eq("id", user.id)
+      .maybeSingle();
+    const token = profile?.replicate_api_token?.trim();
+    if (!token) return json({ error: "Add your Replicate API token in Settings to generate videos." }, 200);
 
     const headers = {
       Authorization: `Bearer ${token}`,
