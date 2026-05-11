@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader2 } from "lucide-react";
+import { Loader2, Eye, EyeOff, CheckCircle2, XCircle, Plug } from "lucide-react";
 
 const Settings = () => {
   const { user } = useAuth();
@@ -15,6 +15,14 @@ const Settings = () => {
   const [theme, setTheme] = useState("dark");
   const [language, setLanguage] = useState("en");
   const [saving, setSaving] = useState(false);
+  const [replicateToken, setReplicateToken] = useState("");
+  const [showToken, setShowToken] = useState(false);
+  const [savedTokenMask, setSavedTokenMask] = useState<string | null>(null);
+  const [savingToken, setSavingToken] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<{ ok: boolean; msg: string } | null>(null);
+
+  const maskToken = (t: string) => (t.length <= 8 ? "••••" : `${t.slice(0, 4)}••••${t.slice(-4)}`);
 
   useEffect(() => {
     if (!user) return;
@@ -25,6 +33,7 @@ const Settings = () => {
         setLanguage(data.language);
         document.documentElement.classList.toggle("dark", data.theme === "dark");
         document.documentElement.classList.toggle("light", data.theme === "light");
+        if (data.replicate_api_token) setSavedTokenMask(maskToken(data.replicate_api_token));
       }
     });
   }, [user]);
@@ -38,6 +47,45 @@ const Settings = () => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     document.documentElement.classList.toggle("light", theme === "light");
     toast.success("Settings saved");
+  };
+
+  const testConnection = async () => {
+    const token = replicateToken.trim();
+    if (!token) { toast.error("Enter a token first"); return; }
+    setTesting(true);
+    setTestResult(null);
+    const { data, error } = await supabase.functions.invoke("test-replicate-token", { body: { token } });
+    setTesting(false);
+    if (error || !data?.ok) {
+      const msg = data?.error || error?.message || "Connection failed";
+      setTestResult({ ok: false, msg });
+      toast.error(msg);
+      return;
+    }
+    setTestResult({ ok: true, msg: "Token is valid" });
+    toast.success("Replicate connection successful");
+  };
+
+  const saveToken = async () => {
+    if (!user) return;
+    const token = replicateToken.trim();
+    if (!token) { toast.error("Enter a token first"); return; }
+    setSavingToken(true);
+    const { error } = await supabase.from("profiles").update({ replicate_api_token: token }).eq("id", user.id);
+    setSavingToken(false);
+    if (error) { toast.error("Could not save token"); return; }
+    setSavedTokenMask(maskToken(token));
+    setReplicateToken("");
+    toast.success("Replicate token saved");
+  };
+
+  const removeToken = async () => {
+    if (!user) return;
+    const { error } = await supabase.from("profiles").update({ replicate_api_token: null }).eq("id", user.id);
+    if (error) { toast.error("Could not remove"); return; }
+    setSavedTokenMask(null);
+    setTestResult(null);
+    toast.success("Token removed");
   };
 
   return (
@@ -85,6 +133,70 @@ const Settings = () => {
                   <SelectItem value="ja">日本語</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+          </div>
+
+          <div className="glass-strong rounded-2xl p-6 space-y-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-lg font-semibold">Replicate API</h2>
+                <p className="text-sm text-muted-foreground">Used to power video generation</p>
+              </div>
+              {savedTokenMask && (
+                <span className="text-xs px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  Connected
+                </span>
+              )}
+            </div>
+
+            {savedTokenMask && (
+              <div className="flex items-center justify-between rounded-lg bg-secondary/40 px-3 py-2 text-sm">
+                <span className="font-mono">{savedTokenMask}</span>
+                <Button variant="ghost" size="sm" onClick={removeToken}>Remove</Button>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <Label>API token</Label>
+              <div className="relative">
+                <Input
+                  type={showToken ? "text" : "password"}
+                  value={replicateToken}
+                  onChange={(e) => { setReplicateToken(e.target.value); setTestResult(null); }}
+                  placeholder="r8_..."
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="bg-secondary/50 pr-10 font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowToken((v) => !v)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
+                  aria-label={showToken ? "Hide token" : "Show token"}
+                >
+                  {showToken ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Get a token at replicate.com/account/api-tokens. Stored securely on your profile.
+              </p>
+            </div>
+
+            {testResult && (
+              <div className={`flex items-start gap-2 text-sm rounded-lg px-3 py-2 ${testResult.ok ? "bg-emerald-500/10 text-emerald-400" : "bg-destructive/10 text-destructive"}`}>
+                {testResult.ok ? <CheckCircle2 className="w-4 h-4 mt-0.5" /> : <XCircle className="w-4 h-4 mt-0.5" />}
+                <span className="break-all">{testResult.msg}</span>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={testConnection} disabled={testing || !replicateToken.trim()}>
+                {testing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plug className="w-4 h-4 mr-2" />}
+                Test connection
+              </Button>
+              <Button onClick={saveToken} disabled={savingToken || !replicateToken.trim()} className="bg-gradient-primary text-primary-foreground border-0">
+                {savingToken && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Save token
+              </Button>
             </div>
           </div>
 
