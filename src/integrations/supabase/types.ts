@@ -65,6 +65,51 @@ export type Database = {
         }
         Relationships: []
       }
+      generated_videos: {
+        Row: {
+          aspect_ratio: string | null
+          created_at: string
+          duration: number | null
+          error: string | null
+          id: string
+          model: string | null
+          prediction_id: string | null
+          prompt: string
+          status: string
+          updated_at: string
+          user_id: string
+          video_url: string | null
+        }
+        Insert: {
+          aspect_ratio?: string | null
+          created_at?: string
+          duration?: number | null
+          error?: string | null
+          id?: string
+          model?: string | null
+          prediction_id?: string | null
+          prompt: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          video_url?: string | null
+        }
+        Update: {
+          aspect_ratio?: string | null
+          created_at?: string
+          duration?: number | null
+          error?: string | null
+          id?: string
+          model?: string | null
+          prediction_id?: string | null
+          prompt?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          video_url?: string | null
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           content: string
