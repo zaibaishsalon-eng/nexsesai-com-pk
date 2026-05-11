@@ -1,4 +1,6 @@
 // Generate AI video via Replicate (non-blocking)
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -6,11 +8,28 @@ const corsHeaders = {
 
 const REPLICATE_API = "https://api.replicate.com/v1";
 const DEFAULT_MODEL = "bytedance/seedance-1-lite";
+const ALLOWED_MODELS = new Set<string>([
+  "bytedance/seedance-1-lite",
+]);
+const VALID_RATIOS = new Set<string>(["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"]);
+const VALID_DURATIONS = new Set<number>([5, 10]);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    // Auth required
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const jwt = authHeader.replace(/^Bearer\s+/i, "");
+    if (!jwt) return json({ error: "Unauthorized" }, 401);
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+    );
+    const { data: { user }, error: authError } = await supabase.auth.getUser(jwt);
+    if (authError || !user) return json({ error: "Unauthorized" }, 401);
+
     const token = Deno.env.get("REPLICATE_API_TOKEN")?.trim();
     if (!token) return json({ error: "REPLICATE_API_TOKEN missing" }, 500);
 
@@ -24,7 +43,9 @@ Deno.serve(async (req) => {
 
     if (action === "status") {
       const id = body.prediction_id;
-      if (!id) return json({ error: "prediction_id required" }, 400);
+      if (!id || typeof id !== "string" || !/^[a-zA-Z0-9_-]+$/.test(id)) {
+        return json({ error: "Invalid prediction_id" }, 400);
+      }
       const r = await fetch(`${REPLICATE_API}/predictions/${id}`, { headers });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) {
@@ -41,13 +62,15 @@ Deno.serve(async (req) => {
       });
     }
 
-    // create
-    const prompt = (body.prompt ?? "").trim();
+    // create — validate all inputs against allowlists
+    const prompt = (body.prompt ?? "").toString().trim();
     if (!prompt || prompt.length > 1000) return json({ error: "Invalid prompt" }, 400);
 
-    const aspect_ratio = body.aspect_ratio ?? "16:9";
-    const duration = Number(body.duration ?? 5);
-    const model = body.model ?? DEFAULT_MODEL;
+    const aspect_ratio = VALID_RATIOS.has(body.aspect_ratio) ? body.aspect_ratio : "16:9";
+    const durationNum = Number(body.duration ?? 5);
+    const duration = VALID_DURATIONS.has(durationNum) ? durationNum : 5;
+    const requestedModel = typeof body.model === "string" ? body.model : DEFAULT_MODEL;
+    const model = ALLOWED_MODELS.has(requestedModel) ? requestedModel : DEFAULT_MODEL;
 
     const r = await fetch(`${REPLICATE_API}/models/${model}/predictions`, {
       method: "POST",
