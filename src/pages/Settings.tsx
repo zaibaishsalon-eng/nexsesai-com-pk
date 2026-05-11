@@ -136,6 +136,70 @@ const Settings = () => {
             </div>
           </div>
 
+          <div className="glass-strong rounded-2xl p-6 space-y-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-lg font-semibold">Replicate API</h2>
+                <p className="text-sm text-muted-foreground">Used to power video generation</p>
+              </div>
+              {savedTokenMask && (
+                <span className="text-xs px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  Connected
+                </span>
+              )}
+            </div>
+
+            {savedTokenMask && (
+              <div className="flex items-center justify-between rounded-lg bg-secondary/40 px-3 py-2 text-sm">
+                <span className="font-mono">{savedTokenMask}</span>
+                <Button variant="ghost" size="sm" onClick={removeToken}>Remove</Button>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <Label>API token</Label>
+              <div className="relative">
+                <Input
+                  type={showToken ? "text" : "password"}
+                  value={replicateToken}
+                  onChange={(e) => { setReplicateToken(e.target.value); setTestResult(null); }}
+                  placeholder="r8_..."
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="bg-secondary/50 pr-10 font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowToken((v) => !v)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
+                  aria-label={showToken ? "Hide token" : "Show token"}
+                >
+                  {showToken ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Get a token at replicate.com/account/api-tokens. Stored securely on your profile.
+              </p>
+            </div>
+
+            {testResult && (
+              <div className={`flex items-start gap-2 text-sm rounded-lg px-3 py-2 ${testResult.ok ? "bg-emerald-500/10 text-emerald-400" : "bg-destructive/10 text-destructive"}`}>
+                {testResult.ok ? <CheckCircle2 className="w-4 h-4 mt-0.5" /> : <XCircle className="w-4 h-4 mt-0.5" />}
+                <span className="break-all">{testResult.msg}</span>
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={testConnection} disabled={testing || !replicateToken.trim()}>
+                {testing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plug className="w-4 h-4 mr-2" />}
+                Test connection
+              </Button>
+              <Button onClick={saveToken} disabled={savingToken || !replicateToken.trim()} className="bg-gradient-primary text-primary-foreground border-0">
+                {savingToken && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Save token
+              </Button>
+            </div>
+          </div>
+
           <Button onClick={save} disabled={saving} className="bg-gradient-primary text-primary-foreground border-0">
             {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Save changes
           </Button>
