@@ -13,8 +13,13 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const token = Deno.env.get("REPLICATE_API_TOKEN");
+    const token = Deno.env.get("REPLICATE_API_TOKEN")?.trim();
     if (!token) throw new Error("REPLICATE_API_TOKEN missing");
+
+    const replicateHeaders = {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/json",
+    };
 
     const body = await req.json();
     const action = body.action ?? "create";
@@ -23,10 +28,19 @@ Deno.serve(async (req) => {
       const id = body.prediction_id;
       if (!id) return json({ error: "prediction_id required" }, 400);
       const r = await fetch(`${REPLICATE_API}/predictions/${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: replicateHeaders,
       });
       const data = await r.json();
       const output = Array.isArray(data.output) ? data.output[0] : data.output;
+
+      if (!r.ok) {
+        console.error("Replicate status error:", data);
+        const message = r.status === 401
+          ? "Invalid Replicate API token. Update the REPLICATE_API_TOKEN secret with a fresh token from Replicate."
+          : data.detail || "Failed to fetch video status";
+        return json({ error: message }, r.status);
+      }
+
       return json({
         status: data.status,
         video_url: typeof output === "string" ? output : null,
@@ -45,7 +59,7 @@ Deno.serve(async (req) => {
     const r = await fetch(`${REPLICATE_API}/models/${model}/predictions`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${token}`,
+        ...replicateHeaders,
         "Content-Type": "application/json",
         Prefer: "respond-async",
       },
@@ -57,7 +71,10 @@ Deno.serve(async (req) => {
     const data = await r.json();
     if (!r.ok) {
       console.error("Replicate error:", data);
-      return json({ error: data.detail || "Video generation failed" }, r.status);
+      const message = r.status === 401
+        ? "Invalid Replicate API token. Update the REPLICATE_API_TOKEN secret with a fresh token from Replicate."
+        : data.detail || "Video generation failed";
+      return json({ error: message }, r.status);
     }
 
     return json({ prediction_id: data.id, status: data.status });
