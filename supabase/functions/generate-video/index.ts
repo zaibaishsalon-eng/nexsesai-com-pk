@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
     if (!r.ok) {
       console.error("Replicate error:", data);
       const message = r.status === 401
-        ? "Invalid Replicate API token. Update the REPLICATE_API_TOKEN secret with a fresh token from replicate.com/account/api-tokens."
+        ? "Invalid Replicate API token. Update it in Settings (replicate.com/account/api-tokens)."
         : data.detail || "Video generation failed";
       return json({ error: message }, 200);
     }
