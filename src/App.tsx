@@ -8,7 +8,7 @@ import NotFound from "./pages/NotFound.tsx";
 import Auth from "./pages/Auth.tsx";
 import Chat from "./pages/Chat.tsx";
 import Images from "./pages/Images.tsx";
-import Videos from "./pages/Videos.tsx";
+
 import Settings from "./pages/Settings.tsx";
 import { ProtectedRoute } from "./components/ProtectedRoute.tsx";
 
@@ -25,7 +25,7 @@ const App = () => (
           <Route path="/auth" element={<Auth />} />
           <Route path="/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
           <Route path="/images" element={<ProtectedRoute><Images /></ProtectedRoute>} />
-          <Route path="/videos" element={<ProtectedRoute><Videos /></ProtectedRoute>} />
+          
           <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
