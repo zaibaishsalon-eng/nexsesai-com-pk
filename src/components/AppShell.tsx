@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Sparkles, Menu, Video } from "lucide-react";
+import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Sparkles, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
@@ -32,7 +32,7 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
   const navItems = [
     { to: "/chat", label: "Chat", icon: MessageSquare },
     { to: "/images", label: "Images", icon: ImageIcon },
-    { to: "/videos", label: "Videos", icon: Video },
+    
     { to: "/settings", label: "Settings", icon: Settings },
   ];
 
