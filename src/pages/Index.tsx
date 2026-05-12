@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sparkles, MessageSquare, Image as ImageIcon, Zap, Shield, Globe, Check, Twitter, Github, Linkedin, ArrowRight } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import orb from "@/assets/nexses-orb.png";
 import { useEffect, useState } from "react";
 
