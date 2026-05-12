@@ -88,7 +88,7 @@ const Index = () => {
           <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
             <a href="#features" className="hover:text-foreground transition">Features</a>
             <a href="#demo" className="hover:text-foreground transition">Demo</a>
-            <a href="#pricing" className="hover:text-foreground transition">Pricing</a>
+            <Link to="/pricing" className="hover:text-foreground transition">Pricing</Link>
             <a href="#faq" className="hover:text-foreground transition">FAQ</a>
           </nav>
           <div className="flex items-center gap-2">
