@@ -142,6 +142,7 @@ const Images = () => {
             </div>
           </label>
 
+          {loading && (
             <div className="aspect-square max-w-md mx-auto rounded-2xl glass animate-shimmer flex items-center justify-center">
               <div className="text-center space-y-2">
                 <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
