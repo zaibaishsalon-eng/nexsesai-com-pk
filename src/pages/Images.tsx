@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Loader2, Sparkles, Download, ImageIcon } from "lucide-react";
+import { Loader2, Sparkles, Download, ImageIcon, Upload } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 const styles = [
@@ -27,6 +27,8 @@ const Images = () => {
   const [style, setStyle] = useState("default");
   const [loading, setLoading] = useState(false);
   const [gallery, setGallery] = useState<Img[]>([]);
+  const [dragOver, setDragOver] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => { load(); }, []);
   const load = async () => {
@@ -52,6 +54,32 @@ const Images = () => {
       toast.error(e.message || "Generation failed");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const importFiles = async (files: FileList | File[]) => {
+    if (!user) { toast.error("Sign in to import"); return; }
+    const list = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    if (list.length === 0) { toast.error("Drop image files only"); return; }
+    setUploading(true);
+    try {
+      for (const file of list) {
+        if (file.size > 10 * 1024 * 1024) { toast.error(`${file.name} > 10MB`); continue; }
+        const ext = file.name.split(".").pop() || "png";
+        const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("user-images").upload(path, file, { contentType: file.type });
+        if (upErr) throw upErr;
+        const { data: pub } = supabase.storage.from("user-images").getPublicUrl(path);
+        await supabase.from("generated_images").insert({
+          user_id: user.id, prompt: `Imported: ${file.name}`, style: "imported", image_url: pub.publicUrl,
+        });
+      }
+      toast.success(`Imported ${list.length} image${list.length > 1 ? "s" : ""}`);
+      load();
+    } catch (e: any) {
+      toast.error(e.message || "Import failed");
+    } finally {
+      setUploading(false);
     }
   };
 
