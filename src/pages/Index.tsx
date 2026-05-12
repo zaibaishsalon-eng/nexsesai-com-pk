@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sparkles, MessageSquare, Image as ImageIcon, Zap, Shield, Globe, Check, Twitter, Github, Linkedin, ArrowRight } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import orb from "@/assets/nexses-orb.png";
 import { useEffect, useState } from "react";
 
@@ -247,6 +248,37 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      {/* Floating Credit Button */}
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button
+            size="sm"
+            className="fixed bottom-5 right-5 z-50 bg-gradient-primary text-primary-foreground border-0 glow rounded-full shadow-lg"
+          >
+            <Sparkles className="w-4 h-4 mr-1.5" /> Credits
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="glass max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl text-gradient">Credits</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 text-sm pt-2">
+            <div>
+              <div className="text-xs uppercase tracking-widest text-accent mb-1">Website Creator</div>
+              <div className="font-medium text-base">Ameer Ali Sajid</div>
+            </div>
+            <div>
+              <div className="text-xs uppercase tracking-widest text-accent mb-1">Created</div>
+              <div className="font-medium">8 May 2026</div>
+            </div>
+            <div>
+              <div className="text-xs uppercase tracking-widest text-accent mb-1">Co-Powered By</div>
+              <div className="font-medium">Sajid Ali</div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Footer */}
       <footer className="border-t border-border py-12">
