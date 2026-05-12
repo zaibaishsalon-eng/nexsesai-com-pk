@@ -118,7 +118,30 @@ const Images = () => {
             </div>
           </div>
 
-          {loading && (
+          <label
+            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(e) => {
+              e.preventDefault(); setDragOver(false);
+              if (e.dataTransfer.files?.length) importFiles(e.dataTransfer.files);
+            }}
+            className={`block cursor-pointer rounded-2xl border-2 border-dashed p-8 text-center transition-all ${
+              dragOver ? "border-primary bg-primary/10 scale-[1.01]" : "border-border glass hover:border-primary/50"
+            }`}
+          >
+            <input type="file" accept="image/*" multiple className="hidden"
+              onChange={(e) => e.target.files && importFiles(e.target.files)} />
+            <div className="flex flex-col items-center gap-2">
+              {uploading ? (
+                <Loader2 className="w-8 h-8 animate-spin text-primary" />
+              ) : (
+                <Upload className="w-8 h-8 text-primary" />
+              )}
+              <p className="font-medium">{uploading ? "Importing…" : "Drag & drop images here"}</p>
+              <p className="text-sm text-muted-foreground">or click to browse · PNG, JPG, WEBP up to 10MB</p>
+            </div>
+          </label>
+
             <div className="aspect-square max-w-md mx-auto rounded-2xl glass animate-shimmer flex items-center justify-center">
               <div className="text-center space-y-2">
                 <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
