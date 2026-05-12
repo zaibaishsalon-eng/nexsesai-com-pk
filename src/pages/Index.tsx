@@ -249,6 +249,37 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Floating Credit Button */}
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button
+            size="sm"
+            className="fixed bottom-5 right-5 z-50 bg-gradient-primary text-primary-foreground border-0 glow rounded-full shadow-lg"
+          >
+            <Sparkles className="w-4 h-4 mr-1.5" /> Credits
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="glass max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl text-gradient">Credits</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 text-sm pt-2">
+            <div>
+              <div className="text-xs uppercase tracking-widest text-accent mb-1">Website Creator</div>
+              <div className="font-medium text-base">Ameer Ali Sajid</div>
+            </div>
+            <div>
+              <div className="text-xs uppercase tracking-widest text-accent mb-1">Created</div>
+              <div className="font-medium">8 May 2026</div>
+            </div>
+            <div>
+              <div className="text-xs uppercase tracking-widest text-accent mb-1">Co-Powered By</div>
+              <div className="font-medium">Sajid Ali</div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Footer */}
       <footer className="border-t border-border py-12">
         <div className="container flex flex-col md:flex-row items-center justify-between gap-6">
