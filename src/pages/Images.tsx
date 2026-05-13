@@ -133,6 +133,8 @@ const Images = () => {
       setTfLoading(false);
     }
   };
+
+  const download = (img: Img) => {
     const a = document.createElement("a");
     a.href = img.image_url;
     a.download = `nexses-${img.id}.png`;
