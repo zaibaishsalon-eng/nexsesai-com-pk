@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS plan text NOT NULL DEFAULT 'free', ADD COLUMN IF NOT EXISTS plan_updated_at timestamptz NOT NULL DEFAULT now();

@@ -152,6 +152,8 @@ export type Database = {
           display_name: string | null
           id: string
           language: string
+          plan: string
+          plan_updated_at: string
           replicate_api_token: string | null
           theme: string
           updated_at: string
@@ -162,6 +164,8 @@ export type Database = {
           display_name?: string | null
           id: string
           language?: string
+          plan?: string
+          plan_updated_at?: string
           replicate_api_token?: string | null
           theme?: string
           updated_at?: string
@@ -172,6 +176,8 @@ export type Database = {
           display_name?: string | null
           id?: string
           language?: string
+          plan?: string
+          plan_updated_at?: string
           replicate_api_token?: string | null
           theme?: string
           updated_at?: string
