@@ -7,7 +7,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader2, Eye, EyeOff, CheckCircle2, XCircle, Plug } from "lucide-react";
+import { Loader2, Eye, EyeOff, CheckCircle2, XCircle, Plug, Check, Sparkles, Crown, Rocket } from "lucide-react";
+import { Link } from "react-router-dom";
+
+type PlanId = "free" | "pro" | "studio";
+const PLANS: { id: PlanId; name: string; price: string; icon: any; tagline: string; features: string[] }[] = [
+  { id: "free", name: "Free", price: "$0", icon: Sparkles, tagline: "For getting started", features: ["50 chat / day", "10 images / day", "Standard model"] },
+  { id: "pro", name: "Pro", price: "$19/mo", icon: Rocket, tagline: "For daily creators", features: ["Unlimited chat", "500 images / mo", "Premium models", "Priority speed"] },
+  { id: "studio", name: "Studio", price: "$49/mo", icon: Crown, tagline: "For teams at scale", features: ["Everything in Pro", "Unlimited images", "Team workspaces", "API access"] },
+];
 
 const Settings = () => {
   const { user } = useAuth();
