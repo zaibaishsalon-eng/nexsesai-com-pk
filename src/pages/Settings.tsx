@@ -29,6 +29,9 @@ const Settings = () => {
   const [savingToken, setSavingToken] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [plan, setPlan] = useState<PlanId>("free");
+  const [planUpdatedAt, setPlanUpdatedAt] = useState<string | null>(null);
+  const [switchingTo, setSwitchingTo] = useState<PlanId | null>(null);
 
   const maskToken = (t: string) => (t.length <= 8 ? "••••" : `${t.slice(0, 4)}••••${t.slice(-4)}`);
 
