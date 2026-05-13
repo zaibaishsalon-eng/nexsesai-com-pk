@@ -92,7 +92,47 @@ const Images = () => {
     }
   };
 
-  const download = (img: Img) => {
+  const pickTfFile = (file: File) => {
+    if (!file.type.startsWith("image/")) { toast.error("Image files only"); return; }
+    if (file.size > 10 * 1024 * 1024) { toast.error("File > 10MB"); return; }
+    setTfFile(file);
+    setTfResult("");
+    const reader = new FileReader();
+    reader.onload = () => setTfPreview(reader.result as string);
+    reader.readAsDataURL(file);
+  };
+
+  const transform = async () => {
+    if (!user) { toast.error("Sign in to transform"); return; }
+    if (!tfFile) { toast.error("Drop a photo first"); return; }
+    const p = tfPrompt.trim();
+    if (!p) { toast.error("Describe the transformation"); return; }
+    if (p.length > 1000) { toast.error("Prompt too long"); return; }
+    setTfLoading(true);
+    try {
+      const ext = tfFile.name.split(".").pop() || "png";
+      const path = `${user.id}/source/${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("user-images").upload(path, tfFile, { contentType: tfFile.type });
+      if (upErr) throw upErr;
+      const { data: pub } = supabase.storage.from("user-images").getPublicUrl(path);
+      const { data, error } = await supabase.functions.invoke("edit-image", {
+        body: { sourceUrl: pub.publicUrl, prompt: p, style: tfStyle },
+      });
+      if (error) throw error;
+      if ((data as any)?.error) throw new Error((data as any).error);
+      const url = (data as any).image_url as string;
+      await supabase.from("generated_images").insert({
+        user_id: user.id, prompt: `Transform: ${p}`, style: tfStyle, image_url: url,
+      });
+      setTfResult(url);
+      toast.success("Photo transformed!");
+      load();
+    } catch (e: any) {
+      toast.error(e.message || "Transform failed");
+    } finally {
+      setTfLoading(false);
+    }
+  };
     const a = document.createElement("a");
     a.href = img.image_url;
     a.download = `nexses-${img.id}.png`;
