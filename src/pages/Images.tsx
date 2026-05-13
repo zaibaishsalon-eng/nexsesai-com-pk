@@ -193,6 +193,84 @@ const Images = () => {
             </div>
           </label>
 
+          {/* Transform photo → AI */}
+          <div className="glass-strong rounded-2xl p-5 space-y-4">
+            <div className="flex items-center gap-2">
+              <Wand2 className="w-5 h-5 text-primary" />
+              <h2 className="font-display text-xl font-semibold">Transform photo to AI art</h2>
+            </div>
+            <p className="text-sm text-muted-foreground">Drag a normal photo, describe how you want it transformed, and let AI repaint it.</p>
+
+            <div className="grid md:grid-cols-2 gap-4">
+              <label
+                onDragOver={(e) => { e.preventDefault(); setTfDragOver(true); }}
+                onDragLeave={() => setTfDragOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault(); setTfDragOver(false);
+                  const f = e.dataTransfer.files?.[0]; if (f) pickTfFile(f);
+                }}
+                className={`relative block cursor-pointer rounded-xl border-2 border-dashed p-4 text-center transition-all min-h-[200px] flex items-center justify-center ${
+                  tfDragOver ? "border-primary bg-primary/10" : "border-border bg-secondary/30 hover:border-primary/50"
+                }`}
+              >
+                <input type="file" accept="image/*" className="hidden"
+                  onChange={(e) => e.target.files?.[0] && pickTfFile(e.target.files[0])} />
+                {tfPreview ? (
+                  <>
+                    <img src={tfPreview} alt="Source" className="max-h-48 rounded-lg object-contain" />
+                    <button
+                      type="button"
+                      onClick={(e) => { e.preventDefault(); setTfFile(null); setTfPreview(""); setTfResult(""); }}
+                      className="absolute top-2 right-2 bg-background/80 rounded-full p-1 hover:bg-background"
+                      aria-label="Remove"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </>
+                ) : (
+                  <div className="flex flex-col items-center gap-2">
+                    <Upload className="w-7 h-7 text-primary" />
+                    <p className="text-sm font-medium">Drop your photo here</p>
+                    <p className="text-xs text-muted-foreground">or click · max 10MB</p>
+                  </div>
+                )}
+              </label>
+
+              <div className="rounded-xl bg-secondary/30 p-2 min-h-[200px] flex items-center justify-center">
+                {tfLoading ? (
+                  <div className="text-center space-y-2">
+                    <Loader2 className="w-7 h-7 animate-spin text-primary mx-auto" />
+                    <p className="text-xs text-muted-foreground">Reimagining…</p>
+                  </div>
+                ) : tfResult ? (
+                  <img src={tfResult} alt="AI result" className="max-h-48 rounded-lg object-contain" />
+                ) : (
+                  <div className="text-center text-muted-foreground text-sm">
+                    <Sparkles className="w-7 h-7 mx-auto mb-2 opacity-50" />
+                    AI result will appear here
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <Textarea value={tfPrompt} onChange={(e) => setTfPrompt(e.target.value)}
+              placeholder="Make it a cyberpunk anime portrait with neon lights…"
+              rows={2} className="bg-secondary/50 resize-none" />
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Select value={tfStyle} onValueChange={setTfStyle}>
+                <SelectTrigger className="bg-secondary/50 sm:w-56"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {styles.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Button onClick={transform} disabled={tfLoading || !tfFile || !tfPrompt.trim()}
+                className="bg-gradient-primary text-primary-foreground border-0 glow flex-1 sm:flex-none">
+                {tfLoading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Transforming…</> :
+                            <><Wand2 className="w-4 h-4 mr-2" />Transform</>}
+              </Button>
+            </div>
+          </div>
+
           {loading && (
             <div className="aspect-square max-w-md mx-auto rounded-2xl glass animate-shimmer flex items-center justify-center">
               <div className="text-center space-y-2">
