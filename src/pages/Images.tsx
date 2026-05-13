@@ -30,6 +30,15 @@ const Images = () => {
   const [dragOver, setDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
 
+  // Transform photo state
+  const [tfFile, setTfFile] = useState<File | null>(null);
+  const [tfPreview, setTfPreview] = useState<string>("");
+  const [tfPrompt, setTfPrompt] = useState("");
+  const [tfStyle, setTfStyle] = useState("default");
+  const [tfDragOver, setTfDragOver] = useState(false);
+  const [tfLoading, setTfLoading] = useState(false);
+  const [tfResult, setTfResult] = useState<string>("");
+
   useEffect(() => { load(); }, []);
   const load = async () => {
     const { data } = await supabase.from("generated_images").select("*").order("created_at", { ascending: false }).limit(40);
