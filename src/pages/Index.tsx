@@ -249,6 +249,39 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Floating Update Button */}
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button
+            size="sm"
+            variant="outline"
+            className="fixed bottom-5 left-5 z-50 glass border-accent/40 text-accent hover:text-accent rounded-full shadow-lg"
+          >
+            <Sparkles className="w-4 h-4 mr-1.5" /> Update
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="glass max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="sr-only">Next update</DialogTitle>
+          </DialogHeader>
+          <div className="py-10 text-center">
+            <div className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">Coming soon</div>
+            <div
+              className="font-display text-5xl md:text-6xl font-extrabold leading-tight"
+              style={{
+                backgroundImage: "linear-gradient(135deg, #f7d774 0%, #e6b325 35%, #fff2a8 55%, #b8860b 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+                textShadow: "0 0 30px rgba(230,179,37,0.35)",
+              }}
+            >
+              NEXT UPDATE<br />17 MAY
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Floating Credit Button */}
       <Dialog>
         <DialogTrigger asChild>
