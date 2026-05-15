@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Sparkles, Menu } from "lucide-react";
+import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Sparkles, Menu, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
