@@ -73,7 +73,7 @@ const Images = () => {
     setUploading(true);
     try {
       for (const file of list) {
-        if (file.size > 10 * 1024 * 1024) { toast.error(`${file.name} > 10MB`); continue; }
+        if (file.size > 50 * 1024 * 1024) { toast.error(`${file.name} > 50MB`); continue; }
         const ext = file.name.split(".").pop() || "png";
         const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
         const { error: upErr } = await supabase.storage.from("user-images").upload(path, file, { contentType: file.type });
@@ -94,7 +94,7 @@ const Images = () => {
 
   const pickTfFile = (file: File) => {
     if (!file.type.startsWith("image/")) { toast.error("Image files only"); return; }
-    if (file.size > 10 * 1024 * 1024) { toast.error("File > 10MB"); return; }
+    if (file.size > 50 * 1024 * 1024) { toast.error("File > 50MB"); return; }
     setTfFile(file);
     setTfResult("");
     const reader = new FileReader();
