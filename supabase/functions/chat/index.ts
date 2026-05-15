@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { messages } = await req.json();
+    const { messages, deepSearch } = await req.json();
 
     // Validate messages payload
     if (!Array.isArray(messages) || messages.length === 0) {
@@ -76,8 +76,13 @@ Deno.serve(async (req) => {
       method: "POST",
       headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...cleanMessages],
+        model: deepSearch ? "google/gemini-2.5-pro" : "google/gemini-3-flash-preview",
+        messages: [
+          { role: "system", content: deepSearch
+            ? `${SYSTEM_PROMPT}\n\nDEEP SEARCH MODE: Think step-by-step, explore multiple angles, and return a thorough, well-structured, deeply reasoned answer with clear sections.`
+            : SYSTEM_PROMPT },
+          ...cleanMessages,
+        ],
         stream: true,
       }),
     });

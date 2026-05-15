@@ -4,10 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Send, Sparkles, User } from "lucide-react";
+import { Send, Sparkles, User, Telescope, Paperclip, X, Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 interface Msg { id?: string; role: "user" | "assistant"; content: string }
+interface Attachment { url: string; name: string }
+
+const MAX_MB = 50;
 
 const Chat = () => {
   const { user } = useAuth();
@@ -15,6 +18,11 @@ const Chat = () => {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
+  const [deepSearch, setDeepSearch] = useState(false);
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -30,28 +38,63 @@ const Chat = () => {
   const newConv = () => {
     setConvId(null);
     setMessages([]);
+    setAttachments([]);
+  };
+
+  const uploadFiles = async (files: FileList | File[]) => {
+    if (!user) return;
+    const arr = Array.from(files);
+    setUploading(true);
+    try {
+      for (const f of arr) {
+        if (f.size < 1024 * 1024) { toast.error(`${f.name}: minimum 1 MB`); continue; }
+        if (f.size > MAX_MB * 1024 * 1024) { toast.error(`${f.name}: max ${MAX_MB} MB`); continue; }
+        const ext = f.name.split(".").pop() || "bin";
+        const path = `${user.id}/chat/${crypto.randomUUID()}.${ext}`;
+        const { error } = await supabase.storage.from("user-images").upload(path, f, { contentType: f.type });
+        if (error) { toast.error(`Upload failed: ${f.name}`); continue; }
+        const { data } = supabase.storage.from("user-images").getPublicUrl(path);
+        setAttachments((prev) => [...prev, { url: data.publicUrl, name: f.name }]);
+      }
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const onDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragOver(false);
+    if (e.dataTransfer.files?.length) uploadFiles(e.dataTransfer.files);
   };
 
   const send = async () => {
     const text = input.trim();
-    if (!text || streaming || !user) return;
+    if ((!text && attachments.length === 0) || streaming || !user) return;
     setInput("");
 
     let activeConvId = convId;
     if (!activeConvId) {
-      const title = text.slice(0, 50);
+      const title = (text || "Attachment").slice(0, 50);
       const { data, error } = await supabase.from("conversations").insert({ user_id: user.id, title }).select().single();
       if (error) { toast.error("Could not create conversation"); return; }
       activeConvId = data.id;
       setConvId(activeConvId);
     }
 
-    const userMsg: Msg = { role: "user", content: text };
+    let composed = text;
+    if (attachments.length) {
+      const lines = attachments.map((a) => `[Attached: ${a.name}] ${a.url}`).join("\n");
+      composed = composed ? `${composed}\n\n${lines}` : lines;
+    }
+    const sentAttachments = attachments;
+    setAttachments([]);
+
+    const userMsg: Msg = { role: "user", content: composed };
     const newMsgs = [...messages, userMsg];
     setMessages([...newMsgs, { role: "assistant", content: "" }]);
     setStreaming(true);
 
-    await supabase.from("messages").insert({ conversation_id: activeConvId, user_id: user.id, role: "user", content: text });
+    await supabase.from("messages").insert({ conversation_id: activeConvId, user_id: user.id, role: "user", content: composed });
 
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -68,7 +111,11 @@ const Chat = () => {
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({ messages: newMsgs.map(({ role, content }) => ({ role, content })) }),
+        body: JSON.stringify({
+          messages: newMsgs.map(({ role, content }) => ({ role, content })),
+          deepSearch,
+          attachments: sentAttachments.map((a) => a.url),
+        }),
       });
 
       if (!resp.ok || !resp.body) {
@@ -122,8 +169,16 @@ const Chat = () => {
 
   return (
     <AppShell currentConvId={convId} onSelectConv={loadConv} onNewConv={newConv}>
-      <div className="h-full flex flex-col">
-        <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 md:px-8 py-6">
+      <div className="h-full flex flex-col"
+        onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={onDrop}>
+        <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 md:px-8 py-6 relative">
+          {dragOver && (
+            <div className="absolute inset-3 z-20 rounded-2xl border-2 border-dashed border-primary bg-primary/10 flex items-center justify-center pointer-events-none">
+              <p className="text-primary font-semibold">Drop files to attach (1 MB – {MAX_MB} MB)</p>
+            </div>
+          )}
           <div className="max-w-3xl mx-auto space-y-6">
             {messages.length === 0 && (
               <div className="text-center py-20 space-y-4 animate-fade-in-up">
@@ -131,7 +186,7 @@ const Chat = () => {
                   <Sparkles className="w-8 h-8 text-primary-foreground" />
                 </div>
                 <h2 className="font-display text-3xl font-bold">How can I help today?</h2>
-                <p className="text-muted-foreground">Ask anything. I'm Nexses, your AI assistant.</p>
+                <p className="text-muted-foreground">Ask anything, drop files, or enable Deep Search.</p>
               </div>
             )}
             {messages.map((m, i) => (
@@ -163,18 +218,44 @@ const Chat = () => {
         </div>
 
         <div className="border-t border-border p-4 md:p-6">
-          <div className="max-w-3xl mx-auto">
+          <div className="max-w-3xl mx-auto space-y-2">
+            {attachments.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {attachments.map((a, i) => (
+                  <div key={i} className="flex items-center gap-2 glass px-3 py-1.5 rounded-lg text-xs">
+                    <Paperclip className="w-3 h-3" />
+                    <span className="truncate max-w-[180px]">{a.name}</span>
+                    <button onClick={() => setAttachments((p) => p.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-foreground">
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="glass rounded-2xl p-2 flex gap-2 items-end">
+              <input ref={fileRef} type="file" multiple className="hidden"
+                onChange={(e) => e.target.files && uploadFiles(e.target.files)} />
+              <Button onClick={() => fileRef.current?.click()} disabled={uploading}
+                size="icon" variant="ghost" className="shrink-0" title="Attach (1–50 MB)">
+                {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Paperclip className="w-4 h-4" />}
+              </Button>
+              <Button onClick={() => setDeepSearch((v) => !v)} size="sm" variant={deepSearch ? "default" : "ghost"}
+                className={`shrink-0 gap-1.5 ${deepSearch ? "bg-gradient-primary text-primary-foreground border-0" : ""}`}
+                title="Deep Search uses a stronger reasoning model">
+                <Telescope className="w-4 h-4" /> Deep Search
+              </Button>
               <Textarea value={input} onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-                placeholder="Message Nexses…" rows={1}
+                placeholder={deepSearch ? "Ask deeply…" : "Message Nexses…"} rows={1}
                 className="resize-none bg-transparent border-0 focus-visible:ring-0 min-h-[44px] max-h-40" />
-              <Button onClick={send} disabled={streaming || !input.trim()}
+              <Button onClick={send} disabled={streaming || (!input.trim() && attachments.length === 0)}
                 size="icon" className="bg-gradient-primary text-primary-foreground border-0 shrink-0">
                 <Send className="w-4 h-4" />
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground text-center mt-2">Nexses can make mistakes. Verify important info.</p>
+            <p className="text-xs text-muted-foreground text-center">
+              {deepSearch ? "Deep Search ON · stronger reasoning" : "Drop files anywhere or use the clip icon · 1–50 MB"}
+            </p>
           </div>
         </div>
       </div>
