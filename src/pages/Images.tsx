@@ -94,7 +94,7 @@ const Images = () => {
 
   const pickTfFile = (file: File) => {
     if (!file.type.startsWith("image/")) { toast.error("Image files only"); return; }
-    if (file.size > 10 * 1024 * 1024) { toast.error("File > 10MB"); return; }
+    if (file.size > 50 * 1024 * 1024) { toast.error("File > 50MB"); return; }
     setTfFile(file);
     setTfResult("");
     const reader = new FileReader();
