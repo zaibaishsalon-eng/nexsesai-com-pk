@@ -236,15 +236,28 @@ const Chat = () => {
           <div className="max-w-3xl mx-auto space-y-2">
             {attachments.length > 0 && (
               <div className="flex flex-wrap gap-2">
-                {attachments.map((a, i) => (
-                  <div key={i} className="flex items-center gap-2 glass px-3 py-1.5 rounded-lg text-xs">
-                    <Paperclip className="w-3 h-3" />
-                    <span className="truncate max-w-[180px]">{a.name}</span>
-                    <button onClick={() => setAttachments((p) => p.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-foreground">
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))}
+                {attachments.map((a, i) => {
+                  const img = isImageName(a.name) || isImageUrl(a.url);
+                  return (
+                    <div key={i} className="relative glass rounded-lg overflow-hidden group">
+                      {img ? (
+                        <img src={a.url} alt={a.name} className="h-20 w-20 object-cover" />
+                      ) : (
+                        <div className="flex items-center gap-2 px-3 py-3 text-xs">
+                          <Paperclip className="w-3 h-3" />
+                          <span className="truncate max-w-[160px]">{a.name}</span>
+                        </div>
+                      )}
+                      <button
+                        onClick={() => setAttachments((p) => p.filter((_, j) => j !== i))}
+                        className="absolute top-1 right-1 bg-background/80 hover:bg-background rounded-full p-0.5"
+                        title="Remove"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             )}
             <div className="glass rounded-2xl p-2 flex gap-2 items-end">
