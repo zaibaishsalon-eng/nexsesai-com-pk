@@ -212,6 +212,15 @@ const Chat = () => {
                       <span className="typing-dot" style={{ animationDelay: "300ms" }} />
                     </span>
                   ))}
+                  {extractImageUrls(m.content).length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {extractImageUrls(m.content).map((u, k) => (
+                        <a key={k} href={u} target="_blank" rel="noreferrer">
+                          <img src={u} alt="attachment" className="max-h-48 rounded-lg border border-border/50" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 {m.role === "user" && (
                   <div className="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center shrink-0">
