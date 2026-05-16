@@ -9,6 +9,7 @@ import Auth from "./pages/Auth.tsx";
 import Chat from "./pages/Chat.tsx";
 import Images from "./pages/Images.tsx";
 import Background from "./pages/Background.tsx";
+import ObjectRemover from "./pages/ObjectRemover.tsx";
 import Pricing from "./pages/Pricing.tsx";
 
 import Settings from "./pages/Settings.tsx";
