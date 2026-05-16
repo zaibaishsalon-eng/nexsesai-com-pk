@@ -11,6 +11,12 @@ interface Msg { id?: string; role: "user" | "assistant"; content: string }
 interface Attachment { url: string; name: string }
 
 const MAX_MB = 50;
+const isImageUrl = (u: string) => /\.(png|jpe?g|webp|gif|bmp|svg)(\?|$)/i.test(u);
+const isImageName = (n: string) => /\.(png|jpe?g|webp|gif|bmp|svg)$/i.test(n);
+const extractImageUrls = (text: string): string[] => {
+  const urls = text.match(/https?:\/\/[^\s)]+/g) || [];
+  return urls.filter(isImageUrl);
+};
 
 const Chat = () => {
   const { user } = useAuth();
