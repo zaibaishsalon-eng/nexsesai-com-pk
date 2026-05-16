@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Sparkles, MessageSquare, Image as ImageIcon, Zap, Shield, Globe, Check, Twitter, Github, Linkedin, ArrowRight } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import orb from "@/assets/nexses-orb.png";
+
 import { useEffect, useState } from "react";
 
 const features = [
@@ -123,9 +123,15 @@ const Index = () => {
               <div>50,000+ creators</div>
             </div>
           </div>
-          <div className="relative flex justify-center">
-            <div className="absolute inset-0 bg-gradient-primary opacity-30 blur-3xl rounded-full" />
-            <img src={orb} alt="Nexses AI orb" width={520} height={520} className="relative animate-float w-[320px] md:w-[480px]" />
+          <div className="relative flex justify-center items-center h-[360px] md:h-[520px]">
+            {/* Glowing Aura */}
+            <div className="aura-wrap">
+              <div className="aura-orb" />
+              <div className="aura-ring aura-ring-1" />
+              <div className="aura-ring aura-ring-2" />
+              <div className="aura-ring aura-ring-3" />
+              <div className="aura-glow" />
+            </div>
           </div>
         </div>
       </section>
