@@ -30,6 +30,7 @@ const App = () => (
           <Route path="/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
           <Route path="/images" element={<ProtectedRoute><Images /></ProtectedRoute>} />
           <Route path="/background" element={<ProtectedRoute><Background /></ProtectedRoute>} />
+          <Route path="/object-remover" element={<ProtectedRoute><ObjectRemover /></ProtectedRoute>} />
           
           <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
           <Route path="*" element={<NotFound />} />
