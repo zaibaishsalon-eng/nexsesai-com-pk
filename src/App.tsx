@@ -10,7 +10,6 @@ import Chat from "./pages/Chat.tsx";
 import Images from "./pages/Images.tsx";
 import Background from "./pages/Background.tsx";
 import ObjectRemover from "./pages/ObjectRemover.tsx";
-import TextToSpeech from "./pages/TextToSpeech.tsx";
 import Pricing from "./pages/Pricing.tsx";
 
 import Settings from "./pages/Settings.tsx";
@@ -32,7 +31,6 @@ const App = () => (
           <Route path="/images" element={<ProtectedRoute><Images /></ProtectedRoute>} />
           <Route path="/background" element={<ProtectedRoute><Background /></ProtectedRoute>} />
           <Route path="/object-remover" element={<ProtectedRoute><ObjectRemover /></ProtectedRoute>} />
-          <Route path="/tts" element={<ProtectedRoute><TextToSpeech /></ProtectedRoute>} />
           
           <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
           <Route path="*" element={<NotFound />} />

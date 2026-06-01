@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Sparkles, Loader2 } from "lucide-react";
+import logoImg from "@/assets/nexses-logo.png";
 import { z } from "zod";
 
 const schema = z.object({
@@ -60,10 +61,7 @@ const Auth = () => {
     <div className="min-h-screen flex items-center justify-center p-6">
       <div className="w-full max-w-md space-y-6 animate-scale-in">
         <Link to="/" className="flex items-center justify-center gap-2 mb-8">
-          <div className="w-10 h-10 rounded-xl bg-gradient-primary glow flex items-center justify-center">
-            <Sparkles className="w-5 h-5 text-primary-foreground" />
-          </div>
-          <span className="font-display font-bold text-2xl text-gradient">Nexses</span>
+          <img src={logoImg} alt="Nexses" className="h-10 w-auto" />
         </Link>
 
         <div className="glass-strong rounded-2xl p-8 space-y-6">
