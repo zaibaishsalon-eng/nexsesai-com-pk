@@ -1,6 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Menu, Wand2, Eraser } from "lucide-react";
-import logo from "@/assets/nexses-logo.png";
+import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Sparkles, Menu, Wand2, Eraser, Mic } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
@@ -34,6 +33,7 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
     { to: "/chat", label: "Chat", icon: MessageSquare },
     { to: "/background", label: "AI Background Changer", icon: Wand2 },
     { to: "/object-remover", label: "AI Object Remover", icon: Eraser },
+    { to: "/tts", label: "Text to Speech", icon: Mic },
     { to: "/images", label: "Images", icon: ImageIcon },
     { to: "/settings", label: "Settings", icon: Settings },
   ];
@@ -41,7 +41,10 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
   const Sidebar = (
     <aside className="w-72 h-full glass-strong border-r border-border flex flex-col">
       <Link to="/" className="p-5 flex items-center gap-2 border-b border-border">
-        <img src={logo} alt="Nexses" className="h-8 w-auto" />
+        <div className="w-8 h-8 rounded-xl bg-gradient-primary glow flex items-center justify-center">
+          <Sparkles className="w-4 h-4 text-primary-foreground" />
+        </div>
+        <span className="font-display font-bold text-xl text-gradient">Nexses</span>
       </Link>
 
       <nav className="p-3 space-y-1">
