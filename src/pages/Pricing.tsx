@@ -68,10 +68,7 @@ const Pricing = () => {
       <header className="fixed top-0 inset-x-0 z-50 glass border-b border-border">
         <div className="container flex items-center justify-between h-16">
           <Link to="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-primary glow flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-primary-foreground" />
-            </div>
-            <span className="font-display font-bold text-xl text-gradient">Nexses</span>
+            <img src={logoImg} alt="Nexses" className="h-8 w-auto" />
           </Link>
           <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
             <Link to="/#features" className="hover:text-foreground transition">Features</Link>
