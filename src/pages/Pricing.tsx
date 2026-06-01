@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Check, Sparkles, ArrowRight } from "lucide-react";
 import { useState } from "react";
+import logoImg from "@/assets/nexses-logo.png";
 
 const tiers = [
   {

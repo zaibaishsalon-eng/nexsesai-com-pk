@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Sparkles, Loader2 } from "lucide-react";
+import logoImg from "@/assets/nexses-logo.png";
 import { z } from "zod";
 
 const schema = z.object({

@@ -4,6 +4,7 @@ import { Sparkles, MessageSquare, Image as ImageIcon, Zap, Shield, Globe, Check,
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import orb from "@/assets/nexses-orb.png";
+import logoImg from "@/assets/nexses-logo.png";
 import { useEffect, useState } from "react";
 
 const features = [
