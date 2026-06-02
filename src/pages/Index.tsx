@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sparkles, MessageSquare, Image as ImageIcon, Zap, Shield, Globe, Check, Twitter, Github, Linkedin, ArrowRight } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import orb from "@/assets/nexses-orb.png";
@@ -79,11 +80,8 @@ const Index = () => {
       {/* Nav */}
       <header className="fixed top-0 inset-x-0 z-50 glass border-b border-border">
         <div className="container flex items-center justify-between h-16">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-primary glow flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-primary-foreground" />
-            </div>
-            <span className="font-display font-bold text-xl text-gradient">Nexses</span>
+          <Link to="/" className="flex items-center">
+            <Logo className="h-9" />
           </Link>
           <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
             <a href="#features" className="hover:text-foreground transition">Features</a>
@@ -316,12 +314,9 @@ const Index = () => {
       {/* Footer */}
       <footer className="border-t border-border py-12">
         <div className="container flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-gradient-primary flex items-center justify-center">
-              <Sparkles className="w-3.5 h-3.5 text-primary-foreground" />
-            </div>
-            <span className="font-display font-bold text-gradient">Nexses</span>
-            <span className="text-xs text-muted-foreground ml-2">© {new Date().getFullYear()}</span>
+          <div className="flex items-center gap-3">
+            <Logo className="h-7" />
+            <span className="text-xs text-muted-foreground">© {new Date().getFullYear()}</span>
           </div>
           <div className="flex items-center gap-5 text-muted-foreground">
             <a href="#" aria-label="Twitter" className="hover:text-foreground transition"><Twitter className="w-4 h-4" /></a>

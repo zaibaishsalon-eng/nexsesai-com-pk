@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Sparkles, Menu, Wand2, Eraser, Mic } from "lucide-react";
+import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Menu, Wand2, Eraser, Mic, Music } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
@@ -40,11 +41,8 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
 
   const Sidebar = (
     <aside className="w-72 h-full glass-strong border-r border-border flex flex-col">
-      <Link to="/" className="p-5 flex items-center gap-2 border-b border-border">
-        <div className="w-8 h-8 rounded-xl bg-gradient-primary glow flex items-center justify-center">
-          <Sparkles className="w-4 h-4 text-primary-foreground" />
-        </div>
-        <span className="font-display font-bold text-xl text-gradient">Nexses</span>
+      <Link to="/" className="p-5 flex items-center justify-center border-b border-border">
+        <Logo className="h-9" />
       </Link>
 
       <nav className="p-3 space-y-1">
