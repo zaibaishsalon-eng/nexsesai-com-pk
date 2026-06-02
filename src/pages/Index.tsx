@@ -257,7 +257,7 @@ const Index = () => {
             variant="outline"
             className="fixed bottom-5 left-5 z-50 glass border-accent/40 text-accent hover:text-accent rounded-full shadow-lg"
           >
-            <Sparkles className="w-4 h-4 mr-1.5" /> Update
+            <Sparkles className="w-4 h-4" />
           </Button>
         </DialogTrigger>
         <DialogContent className="glass max-w-lg">
@@ -276,7 +276,7 @@ const Index = () => {
                 textShadow: "0 0 30px rgba(230,179,37,0.35)",
               }}
             >
-              NEXT UPDATE<br />17 MAY
+              BIG UPDATE<br />JUNE 14
             </div>
           </div>
         </DialogContent>
