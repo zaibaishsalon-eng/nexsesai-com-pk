@@ -11,6 +11,7 @@ import Images from "./pages/Images.tsx";
 import Background from "./pages/Background.tsx";
 import ObjectRemover from "./pages/ObjectRemover.tsx";
 import TextToSpeech from "./pages/TextToSpeech.tsx";
+import ThreeDModel from "./pages/ThreeDModel.tsx";
 
 import Pricing from "./pages/Pricing.tsx";
 
@@ -34,6 +35,7 @@ const App = () => (
           <Route path="/background" element={<ProtectedRoute><Background /></ProtectedRoute>} />
           <Route path="/object-remover" element={<ProtectedRoute><ObjectRemover /></ProtectedRoute>} />
           <Route path="/tts" element={<ProtectedRoute><TextToSpeech /></ProtectedRoute>} />
+          <Route path="/3d-model" element={<ProtectedRoute><ThreeDModel /></ProtectedRoute>} />
           
           
           <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
