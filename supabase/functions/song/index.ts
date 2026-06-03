@@ -53,9 +53,19 @@ Deno.serve(async (req) => {
     if (!response.ok) {
       const t = await response.text();
       console.error("ElevenLabs music error:", response.status, t);
+
+      if (response.status === 402) {
+        return new Response(JSON.stringify({
+          error: "Music generation isn't available on the current ElevenLabs plan. Upgrade the ElevenLabs account to enable song generation.",
+          code: "music_plan_upgrade_required",
+          upgradeRequired: true,
+        }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
       const msg = response.status === 429 ? "Rate limit. Try again shortly." :
                   response.status === 401 ? "Invalid ElevenLabs API key." :
-                  response.status === 402 ? "Your ElevenLabs plan doesn't include Music API access or you're out of credits. Upgrade at elevenlabs.io/app/subscription." :
                   "Music generation failed.";
       return new Response(JSON.stringify({ error: msg }), {
         status: response.status, headers: { ...corsHeaders, "Content-Type": "application/json" },

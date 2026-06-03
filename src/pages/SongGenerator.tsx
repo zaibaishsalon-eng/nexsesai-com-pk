@@ -1,11 +1,12 @@
 import { useState, useRef } from "react";
 import { AppShell } from "@/components/AppShell";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Loader2, Music, Play, Pause, Download } from "lucide-react";
+import { Loader2, Music, Play, Pause, Download, TriangleAlert } from "lucide-react";
 
 const GENRES = [
   { id: "rap", label: "Rap", emoji: "🎤" },
@@ -25,6 +26,7 @@ export default function SongGenerator() {
   const [duration, setDuration] = useState(30);
   const [loading, setLoading] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [upgradeMessage, setUpgradeMessage] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -35,6 +37,7 @@ export default function SongGenerator() {
     }
     setLoading(true);
     setAudioUrl(null);
+    setUpgradeMessage(null);
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/song`, {
@@ -46,6 +49,11 @@ export default function SongGenerator() {
         body: JSON.stringify({ prompt, genre: GENRES.find(g => g.id === genre)?.label, duration }),
       });
       const data = await res.json();
+      if (data?.upgradeRequired) {
+        setUpgradeMessage(data.error || "Music generation requires a paid ElevenLabs plan.");
+        toast.error(data.error || "Music generation requires a paid ElevenLabs plan.");
+        return;
+      }
       if (!res.ok) throw new Error(data.error || "Failed");
       setAudioUrl(`data:${data.mime};base64,${data.audio}`);
       toast.success("Song ready!");
@@ -79,6 +87,14 @@ export default function SongGenerator() {
           </div>
 
           <div className="glass-strong rounded-2xl p-6 space-y-6">
+            {upgradeMessage && (
+              <Alert>
+                <TriangleAlert className="h-4 w-4" />
+                <AlertTitle>Upgrade required</AlertTitle>
+                <AlertDescription>{upgradeMessage}</AlertDescription>
+              </Alert>
+            )}
+
             <div>
               <label className="text-sm font-medium mb-3 block">Choose a style</label>
               <div className="grid grid-cols-3 gap-2">
