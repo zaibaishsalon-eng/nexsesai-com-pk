@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Menu, Wand2, Eraser, Mic, Music } from "lucide-react";
+import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Menu, Wand2, Eraser, Mic } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,7 +32,7 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
 
   const navItems = [
     { to: "/chat", label: "Chat", icon: MessageSquare },
-    { to: "/song", label: "AI Song Generator", icon: Music },
+    { to: "/background", label: "AI Background Changer", icon: Wand2 },
     { to: "/background", label: "AI Background Changer", icon: Wand2 },
     { to: "/object-remover", label: "AI Object Remover", icon: Eraser },
     { to: "/tts", label: "Text to Speech", icon: Mic },
