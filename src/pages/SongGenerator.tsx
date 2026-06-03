@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
@@ -136,9 +137,22 @@ export default function SongGenerator() {
               <Slider value={[duration]} onValueChange={v => setDuration(v[0])} min={10} max={120} step={5} />
             </div>
 
-            <Button onClick={generate} disabled={loading} className="w-full bg-gradient-primary text-primary-foreground border-0 hover:opacity-90" size="lg">
-              {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Composing...</> : <><Music className="w-4 h-4 mr-2" /> Generate Song</>}
-            </Button>
+            <TooltipProvider>
+              <Tooltip open={upgradeMessage ? undefined : false}>
+                <TooltipTrigger asChild>
+                  <span className="block w-full">
+                    <Button onClick={generate} disabled={loading || !!upgradeMessage} className="w-full bg-gradient-primary text-primary-foreground border-0 hover:opacity-90" size="lg">
+                      {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Composing...</> : <><Music className="w-4 h-4 mr-2" /> Generate Song</>}
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                {upgradeMessage && (
+                  <TooltipContent>
+                    <p className="max-w-xs">{upgradeMessage}</p>
+                  </TooltipContent>
+                )}
+              </Tooltip>
+            </TooltipProvider>
           </div>
 
           {audioUrl && (
