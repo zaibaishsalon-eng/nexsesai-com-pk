@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
     const dur = Math.min(Math.max(Number(duration) || 30, 10), 120);
     const fullPrompt = genre ? `${genre} style. ${prompt}` : prompt;
 
-    const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
+    const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY")?.trim().replace(/[^\x20-\x7E]/g, "");
     if (!ELEVENLABS_API_KEY) throw new Error("ELEVENLABS_API_KEY missing");
 
     const response = await fetch("https://api.elevenlabs.io/v1/music", {
