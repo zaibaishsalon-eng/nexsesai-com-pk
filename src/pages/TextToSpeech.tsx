@@ -34,7 +34,7 @@ const VOICES: Voice[] = [
   { id: "cjVigY5qzO86Huf0OWal", name: "Eric", gender: "Male", accent: "American", style: "Friendly" },
   { id: "iP95p4xoKVk53GoZ742B", name: "Chris", gender: "Male", accent: "American", style: "Casual" },
   { id: "nPczCjzI2devNBz1zQrb", name: "Brian", gender: "Male", accent: "American", style: "Deep" },
-  { id: "onwK4e9ZLuTAKqWW03F9", name: "Daniel", gender: "British", accent: "British", style: "Authoritative" } as Voice,
+  { id: "onwK4e9ZLuTAKqWW03F9", name: "Daniel", gender: "Male", accent: "British", style: "Authoritative" },
   { id: "pFZP5JQG7iQjIQuC4Bku", name: "Lily", gender: "Female", accent: "British", style: "Warm" },
   { id: "pqHfZKP75CvOlQylNhV4", name: "Bill", gender: "Male", accent: "American", style: "Trustworthy" },
 ];
