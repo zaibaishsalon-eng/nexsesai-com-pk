@@ -55,6 +55,7 @@ Deno.serve(async (req) => {
       console.error("ElevenLabs music error:", response.status, t);
       const msg = response.status === 429 ? "Rate limit. Try again shortly." :
                   response.status === 401 ? "Invalid ElevenLabs API key." :
+                  response.status === 402 ? "Your ElevenLabs plan doesn't include Music API access or you're out of credits. Upgrade at elevenlabs.io/app/subscription." :
                   "Music generation failed.";
       return new Response(JSON.stringify({ error: msg }), {
         status: response.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
