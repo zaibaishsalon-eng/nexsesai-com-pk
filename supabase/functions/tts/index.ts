@@ -1,5 +1,26 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
+const FREE_TIER_VOICE_IDS = new Set([
+  'CwhRBWXzGAHq8TQ4Fs17',
+  'EXAVITQu4vr4xnSDxMaL',
+  'FGY2WhTYpPnrIDTdsKH5',
+  'IKne3meq5aSn9XLyUdCD',
+  'JBFqnCBsd6RMkjVDRZzb',
+  'N2lVS1w4EtoT3dr4eOWO',
+  'SAz9YHcvj6GT2YYXdXww',
+  'TX3LPaxmHKxFdv7VOQHJ',
+  'Xb7hH8MSUJpSbSDYk0k2',
+  'XrExE9yKIg1WjnnlVkGX',
+  'bIHbv24MWmeRgasZH58o',
+  'cgSgspJ2msm6clMCkdW9',
+  'cjVigY5qzO86Huf0OWal',
+  'iP95p4xoKVk53GoZ742B',
+  'nPczCjzI2devNBz1zQrb',
+  'onwK4e9ZLuTAKqWW03F9',
+  'pFZP5JQG7iQjIQuC4Bku',
+  'pqHfZKP75CvOlQylNhV4',
+]);
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -12,6 +33,11 @@ Deno.serve(async (req) => {
     }
     if (!voiceId || typeof voiceId !== 'string') {
       return new Response(JSON.stringify({ error: 'voiceId required' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    if (!FREE_TIER_VOICE_IDS.has(voiceId)) {
+      return new Response(JSON.stringify({ error: 'This voice is not available on the current ElevenLabs plan. Choose one of the built-in voices instead.' }), {
         status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
@@ -38,7 +64,10 @@ Deno.serve(async (req) => {
 
     if (!resp.ok) {
       const err = await resp.text();
-      return new Response(JSON.stringify({ error: err || `TTS failed: ${resp.status}` }), {
+      const friendlyError = resp.status === 402
+        ? 'This ElevenLabs account cannot use the selected voice via API on the current plan. Use one of the built-in voices or upgrade your ElevenLabs subscription.'
+        : err || `TTS failed: ${resp.status}`;
+      return new Response(JSON.stringify({ error: friendlyError }), {
         status: resp.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }

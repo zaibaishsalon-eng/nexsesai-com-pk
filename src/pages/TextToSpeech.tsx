@@ -17,7 +17,6 @@ interface Voice {
 }
 
 const VOICES: Voice[] = [
-  { id: "9BWtsMINqrJLrRacOk9x", name: "Aria", gender: "Female", accent: "American", style: "Expressive" },
   { id: "CwhRBWXzGAHq8TQ4Fs17", name: "Roger", gender: "Male", accent: "American", style: "Confident" },
   { id: "EXAVITQu4vr4xnSDxMaL", name: "Sarah", gender: "Female", accent: "American", style: "Soft" },
   { id: "FGY2WhTYpPnrIDTdsKH5", name: "Laura", gender: "Female", accent: "American", style: "Upbeat" },
@@ -26,7 +25,6 @@ const VOICES: Voice[] = [
   { id: "N2lVS1w4EtoT3dr4eOWO", name: "Callum", gender: "Male", accent: "Transatlantic", style: "Intense" },
   { id: "SAz9YHcvj6GT2YYXdXww", name: "River", gender: "Neutral", accent: "American", style: "Confident" },
   { id: "TX3LPaxmHKxFdv7VOQHJ", name: "Liam", gender: "Male", accent: "American", style: "Articulate" },
-  { id: "XB0fDUnXU5powFXDhCwa", name: "Charlotte", gender: "Female", accent: "Swedish", style: "Seductive" },
   { id: "Xb7hH8MSUJpSbSDYk0k2", name: "Alice", gender: "Female", accent: "British", style: "Confident" },
   { id: "XrExE9yKIg1WjnnlVkGX", name: "Matilda", gender: "Female", accent: "American", style: "Friendly" },
   { id: "bIHbv24MWmeRgasZH58o", name: "Will", gender: "Male", accent: "American", style: "Friendly" },
