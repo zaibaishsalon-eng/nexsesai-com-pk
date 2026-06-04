@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { z } from "zod";
+import { lovable } from "@/integrations/lovable/index";
 
 const schema = z.object({
   email: z.string().trim().email("Invalid email").max(255),
