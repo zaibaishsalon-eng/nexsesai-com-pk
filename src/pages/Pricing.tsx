@@ -99,6 +99,9 @@ const Pricing = () => {
 
       {/* Hero */}
       <section className="pt-32 pb-12 container text-center space-y-5">
+        <div className="flex justify-center mb-4">
+          <Logo className="h-32 md:h-40" />
+        </div>
         <div className="text-xs uppercase tracking-widest text-accent">Pricing</div>
         <h1 className="font-display text-5xl md:text-6xl font-bold leading-[1.05]">
           Simple plans.<br /><span className="text-gradient">Infinite possibilities.</span>
