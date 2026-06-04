@@ -88,20 +88,6 @@ const Settings = () => {
     toast.success("Token removed");
   };
 
-  const switchPlan = async (next: PlanId) => {
-    if (!user || next === plan) return;
-    setSwitchingTo(next);
-    const { error } = await supabase
-      .from("profiles")
-      .update({ plan: next, plan_updated_at: new Date().toISOString() } as any)
-      .eq("id", user.id);
-    setSwitchingTo(null);
-    if (error) { toast.error("Could not update plan"); return; }
-    setPlan(next);
-    setPlanUpdatedAt(new Date().toISOString());
-    const label = PLANS.find((p) => p.id === next)?.name ?? next;
-    toast.success(next === "free" ? `Downgraded to ${label}` : `Upgraded to ${label} — entitlements applied`);
-  };
 
   return (
     <AppShell>
