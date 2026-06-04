@@ -12,6 +12,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import jazzcashLogo from "@/assets/jazzcash-logo.png.asset.json";
 
 const PAYMENT_NUMBER = "92 321 4018324";
 
