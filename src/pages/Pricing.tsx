@@ -121,12 +121,13 @@ const PaymentDialog = ({
             </button>
             <button
               onClick={() => setMethod("jazzcash")}
-              className="glass rounded-xl p-5 flex flex-col items-center gap-2 hover:border-primary border border-transparent transition"
+              className="rounded-xl p-5 flex flex-col items-center gap-2 hover:border-primary border border-border transition bg-white"
             >
-              <div className="w-12 h-12 rounded-full bg-[hsl(0_75%_50%)] flex items-center justify-center text-white font-bold">
-                JC
-              </div>
-              <div className="font-medium">JazzCash</div>
+              <img
+                src={jazzcashLogo.url}
+                alt="JazzCash"
+                className="h-16 w-auto object-contain"
+              />
             </button>
           </div>
         )}
