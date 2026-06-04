@@ -1,8 +1,19 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Check, Sparkles, ArrowRight } from "lucide-react";
+import { Check, Sparkles, ArrowRight, Smartphone, Copy } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { toast } from "sonner";
+
+const PAYMENT_NUMBER = "92 321 4018324";
 
 const tiers = [
   {
@@ -59,6 +70,96 @@ const compare = [
   { label: "API access", values: ["—", "—", "Included"] },
   { label: "Support", values: ["Community", "Priority", "Dedicated"] },
 ];
+const PaymentDialog = ({
+  planName,
+  price,
+  highlight,
+  cta,
+}: {
+  planName: string;
+  price: number;
+  highlight: boolean;
+  cta: string;
+}) => {
+  const [method, setMethod] = useState<"easypaisa" | "jazzcash" | null>(null);
+
+  const copyNumber = () => {
+    navigator.clipboard.writeText(PAYMENT_NUMBER.replace(/\s/g, ""));
+    toast.success("Number copied to clipboard");
+  };
+
+  return (
+    <Dialog onOpenChange={(o) => !o && setMethod(null)}>
+      <DialogTrigger asChild>
+        <Button
+          className={`w-full ${highlight ? "bg-gradient-primary text-primary-foreground border-0" : ""}`}
+          variant={highlight ? "default" : "outline"}
+        >
+          {cta}
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="glass-strong border-border max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-display text-2xl">
+            Subscribe to {planName} — ${price}/mo
+          </DialogTitle>
+          <DialogDescription>
+            Choose a payment method to continue.
+          </DialogDescription>
+        </DialogHeader>
+
+        {!method && (
+          <div className="grid grid-cols-2 gap-3 pt-2">
+            <button
+              onClick={() => setMethod("easypaisa")}
+              className="glass rounded-xl p-5 flex flex-col items-center gap-2 hover:border-primary border border-transparent transition"
+            >
+              <div className="w-12 h-12 rounded-full bg-[hsl(140_70%_45%)] flex items-center justify-center text-white font-bold">
+                EP
+              </div>
+              <div className="font-medium">EasyPaisa</div>
+            </button>
+            <button
+              onClick={() => setMethod("jazzcash")}
+              className="glass rounded-xl p-5 flex flex-col items-center gap-2 hover:border-primary border border-transparent transition"
+            >
+              <div className="w-12 h-12 rounded-full bg-[hsl(0_75%_50%)] flex items-center justify-center text-white font-bold">
+                JC
+              </div>
+              <div className="font-medium">JazzCash</div>
+            </button>
+          </div>
+        )}
+
+        {method && (
+          <div className="space-y-4 pt-2">
+            <div className="glass rounded-xl p-5 space-y-3 text-center">
+              <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                <Smartphone className="w-4 h-4" />
+                Send payment via {method === "easypaisa" ? "EasyPaisa" : "JazzCash"} to:
+              </div>
+              <div className="font-display text-2xl font-bold tracking-wide select-all">
+                {PAYMENT_NUMBER}
+              </div>
+              <Button variant="outline" size="sm" onClick={copyNumber} className="gap-2">
+                <Copy className="w-3.5 h-3.5" /> Copy number
+              </Button>
+            </div>
+            <ol className="text-sm text-muted-foreground space-y-2 list-decimal list-inside">
+              <li>Open your {method === "easypaisa" ? "EasyPaisa" : "JazzCash"} app.</li>
+              <li>Send <span className="text-foreground font-medium">${price}</span> (PKR equivalent) to the number above.</li>
+              <li>Share the transaction ID with us — your {planName} subscription will be activated.</li>
+            </ol>
+            <Button variant="ghost" size="sm" className="w-full" onClick={() => setMethod(null)}>
+              ← Choose a different method
+            </Button>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 
 const Pricing = () => {
   const [yearly, setYearly] = useState(false);
@@ -88,6 +189,9 @@ const Pricing = () => {
 
       {/* Hero */}
       <section className="pt-32 pb-12 container text-center space-y-5">
+        <div className="flex justify-center mb-4">
+          <Logo className="h-32 md:h-40" />
+        </div>
         <div className="text-xs uppercase tracking-widest text-accent">Pricing</div>
         <h1 className="font-display text-5xl md:text-6xl font-bold leading-[1.05]">
           Simple plans.<br /><span className="text-gradient">Infinite possibilities.</span>
@@ -145,13 +249,18 @@ const Pricing = () => {
                     </li>
                   ))}
                 </ul>
-                <Button
-                  asChild
-                  className={`w-full ${t.highlight ? "bg-gradient-primary text-primary-foreground border-0" : ""}`}
-                  variant={t.highlight ? "default" : "outline"}
-                >
-                  <Link to="/auth?mode=signup">{t.cta}</Link>
-                </Button>
+                {t.monthly === 0 ? (
+                  <Button asChild className="w-full" variant="outline">
+                    <Link to="/auth?mode=signup">{t.cta}</Link>
+                  </Button>
+                ) : (
+                  <PaymentDialog
+                    planName={t.name}
+                    price={price}
+                    highlight={!!t.highlight}
+                    cta={t.cta}
+                  />
+                )}
               </Wrapper>
             );
           })}
