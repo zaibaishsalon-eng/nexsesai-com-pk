@@ -159,13 +159,18 @@ const Pricing = () => {
                     </li>
                   ))}
                 </ul>
-                <Button
-                  asChild
-                  className={`w-full ${t.highlight ? "bg-gradient-primary text-primary-foreground border-0" : ""}`}
-                  variant={t.highlight ? "default" : "outline"}
-                >
-                  <Link to="/auth?mode=signup">{t.cta}</Link>
-                </Button>
+                {t.monthly === 0 ? (
+                  <Button asChild className="w-full" variant="outline">
+                    <Link to="/auth?mode=signup">{t.cta}</Link>
+                  </Button>
+                ) : (
+                  <PaymentDialog
+                    planName={t.name}
+                    price={price}
+                    highlight={!!t.highlight}
+                    cta={t.cta}
+                  />
+                )}
               </Wrapper>
             );
           })}
