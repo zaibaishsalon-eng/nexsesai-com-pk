@@ -109,57 +109,6 @@ const Settings = () => {
             </div>
           </div>
 
-          <div className="glass-strong rounded-2xl p-6 space-y-5">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <div>
-                <h2 className="font-display text-lg font-semibold">Plan & billing</h2>
-                <p className="text-sm text-muted-foreground">
-                  Current plan: <span className="text-foreground font-medium capitalize">{plan}</span>
-                  {planUpdatedAt && <> · updated {new Date(planUpdatedAt).toLocaleDateString()}</>}
-                </p>
-              </div>
-              <Link to="/pricing" className="text-xs text-primary hover:underline">Compare plans →</Link>
-            </div>
-
-            <div className="grid sm:grid-cols-3 gap-3">
-              {PLANS.map((p) => {
-                const Icon = p.icon;
-                const isCurrent = p.id === plan;
-                const isLoading = switchingTo === p.id;
-                return (
-                  <div key={p.id} className={`rounded-xl p-4 border transition-all flex flex-col ${isCurrent ? "border-primary bg-primary/5 glow" : "border-border bg-secondary/30 hover:border-primary/40"}`}>
-                    <div className="flex items-center gap-2 mb-1">
-                      <Icon className="w-4 h-4 text-primary" />
-                      <span className="font-display font-semibold">{p.name}</span>
-                      {isCurrent && <span className="ml-auto text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/20 text-primary">Active</span>}
-                    </div>
-                    <div className="text-2xl font-display font-bold">{p.price}</div>
-                    <p className="text-xs text-muted-foreground mb-3">{p.tagline}</p>
-                    <ul className="space-y-1 mb-4 flex-1">
-                      {p.features.map((f) => (
-                        <li key={f} className="flex items-start gap-1.5 text-xs text-muted-foreground">
-                          <Check className="w-3 h-3 text-primary mt-0.5 shrink-0" /> {f}
-                        </li>
-                      ))}
-                    </ul>
-                    <Button
-                      size="sm"
-                      disabled={isCurrent || isLoading || switchingTo !== null}
-                      onClick={() => switchPlan(p.id)}
-                      variant={isCurrent ? "outline" : "default"}
-                      className={isCurrent ? "" : "bg-gradient-primary text-primary-foreground border-0"}
-                    >
-                      {isLoading && <Loader2 className="w-3 h-3 mr-1.5 animate-spin" />}
-                      {isCurrent ? "Current plan" : p.id === "free" ? "Downgrade" : `Switch to ${p.name}`}
-                    </Button>
-                  </div>
-                );
-              })}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Switching is instant — your entitlements update right away. This is a demo flow with no payment.
-            </p>
-          </div>
 
 
           <div className="glass-strong rounded-2xl p-6 space-y-5">
