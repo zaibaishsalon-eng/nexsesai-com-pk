@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import jazzcashLogo from "@/assets/jazzcash-logo.png.asset.json";
+import easypaisaLogo from "@/assets/easypaisa-logo.png.asset.json";
 
 const PAYMENT_NUMBER = "92 321 4018324";
 
@@ -113,12 +114,13 @@ const PaymentDialog = ({
           <div className="grid grid-cols-2 gap-3 pt-2">
             <button
               onClick={() => setMethod("easypaisa")}
-              className="glass rounded-xl p-5 flex flex-col items-center gap-2 hover:border-primary border border-transparent transition"
+              className="rounded-xl p-5 flex flex-col items-center gap-2 hover:border-primary border border-border transition bg-white"
             >
-              <div className="w-12 h-12 rounded-full bg-[hsl(140_70%_45%)] flex items-center justify-center text-white font-bold">
-                EP
-              </div>
-              <div className="font-medium">EasyPaisa</div>
+              <img
+                src={easypaisaLogo.url}
+                alt="EasyPaisa"
+                className="h-16 w-auto object-contain"
+              />
             </button>
             <button
               onClick={() => setMethod("jazzcash")}
