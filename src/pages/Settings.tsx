@@ -34,8 +34,6 @@ const Settings = () => {
         document.documentElement.classList.toggle("dark", data.theme === "dark");
         document.documentElement.classList.toggle("light", data.theme === "light");
         if (data.replicate_api_token) setSavedTokenMask(maskToken(data.replicate_api_token));
-        if ((data as any).plan) setPlan((data as any).plan as PlanId);
-        if ((data as any).plan_updated_at) setPlanUpdatedAt((data as any).plan_updated_at);
       }
     });
   }, [user]);
