@@ -1,6 +1,6 @@
-import logoAsset from "@/assets/nexses-logo-white.png.asset.json";
+import logoAsset from "@/assets/nexses-logo-big.png.asset.json";
 
-export const Logo = ({ className = "h-16" }: { className?: string }) => (
+export const Logo = ({ className = "h-20" }: { className?: string }) => (
   <img
     src={logoAsset.url}
     alt="Nexses"
