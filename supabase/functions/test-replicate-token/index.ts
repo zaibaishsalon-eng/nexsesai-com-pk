@@ -1,3 +1,5 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -6,8 +8,26 @@ const corsHeaders = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
+    // Require authenticated user
+    const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+    if (!jwt) {
+      return new Response(JSON.stringify({ ok: false, error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+    );
+    const { data: { user }, error: authError } = await supabase.auth.getUser(jwt);
+    if (authError || !user) {
+      return new Response(JSON.stringify({ ok: false, error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { token } = await req.json();
-    if (!token || typeof token !== "string") {
+    if (!token || typeof token !== "string" || token.length > 200) {
       return new Response(JSON.stringify({ ok: false, error: "Token is required" }), {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -16,8 +36,7 @@ Deno.serve(async (req) => {
       headers: { Authorization: `Bearer ${token.trim()}` },
     });
     if (!res.ok) {
-      const text = await res.text();
-      return new Response(JSON.stringify({ ok: false, error: `Replicate ${res.status}: ${text.slice(0, 200)}` }), {
+      return new Response(JSON.stringify({ ok: false, error: `Token validation failed (${res.status})` }), {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -26,7 +45,8 @@ Deno.serve(async (req) => {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    return new Response(JSON.stringify({ ok: false, error: (e as Error).message }), {
+    console.error("test-replicate-token error:", e);
+    return new Response(JSON.stringify({ ok: false, error: "Internal server error" }), {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
