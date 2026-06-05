@@ -32,9 +32,12 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
 
   const navItems = [
     { to: "/chat", label: "Chat", icon: MessageSquare },
+    { to: "/restore-photo", label: "Restore Old Photo", icon: Sparkles },
     { to: "/background", label: "AI Background Changer", icon: Wand2 },
     { to: "/object-remover", label: "AI Object Remover", icon: Eraser },
+    { to: "/enhance-photo", label: "Enhance Photo", icon: Zap },
     { to: "/tts", label: "Text to Speech", icon: Mic },
+    { to: "/watermark-remover", label: "Watermark Remover", icon: Droplets },
     { to: "/3d-model", label: "AI 3D Model", icon: Box },
     { to: "/images", label: "Images", icon: ImageIcon },
     { to: "/settings", label: "Settings", icon: Settings },
