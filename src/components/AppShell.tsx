@@ -46,7 +46,7 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
   const Sidebar = (
     <aside className="w-72 h-full glass-strong border-r border-border flex flex-col">
       <Link to="/" className="p-5 flex items-center justify-center border-b border-border">
-        <Logo className="h-9" />
+        <Logo className="h-14" />
       </Link>
 
       <nav className="p-3 space-y-1">
