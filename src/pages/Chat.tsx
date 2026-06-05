@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Send, Sparkles, User, Telescope, Paperclip, X, Loader2 } from "lucide-react";
+import { Send, Sparkles, User, Telescope, Paperclip, X, Loader2, Mic, MicOff } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 interface Msg { id?: string; role: "user" | "assistant"; content: string }
@@ -28,8 +28,44 @@ const Chat = () => {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [listening, setListening] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<any>(null);
+
+  const toggleVoice = () => {
+    const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) { toast.error("Voice input is not supported in this browser"); return; }
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+    const rec = new SR();
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.lang = navigator.language || "en-US";
+    let baseText = input;
+    rec.onresult = (e: any) => {
+      let finalT = "";
+      let interimT = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalT += t;
+        else interimT += t;
+      }
+      if (finalT) baseText = (baseText ? baseText + " " : "") + finalT.trim();
+      setInput((baseText + (interimT ? " " + interimT : "")).trim());
+    };
+    rec.onerror = (e: any) => {
+      if (e.error !== "aborted") toast.error("Voice error: " + e.error);
+      setListening(false);
+    };
+    rec.onend = () => setListening(false);
+    recognitionRef.current = rec;
+    try { rec.start(); setListening(true); toast.success("Listening… speak now"); }
+    catch { setListening(false); }
+  };
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -274,8 +310,13 @@ const Chat = () => {
               </Button>
               <Textarea value={input} onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-                placeholder={deepSearch ? "Ask deeply…" : "Message Nexses…"} rows={1}
+                placeholder={listening ? "Listening…" : deepSearch ? "Ask deeply…" : "Message Nexses…"} rows={1}
                 className="resize-none bg-transparent border-0 focus-visible:ring-0 min-h-[44px] max-h-40" />
+              <Button onClick={toggleVoice} size="icon" variant={listening ? "default" : "ghost"}
+                className={`shrink-0 ${listening ? "bg-destructive text-destructive-foreground animate-pulse" : ""}`}
+                title={listening ? "Stop voice input" : "Voice input"}>
+                {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </Button>
               <Button onClick={send} disabled={streaming || (!input.trim() && attachments.length === 0)}
                 size="icon" className="bg-gradient-primary text-primary-foreground border-0 shrink-0">
                 <Send className="w-4 h-4" />
