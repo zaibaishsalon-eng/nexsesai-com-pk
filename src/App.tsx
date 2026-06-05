@@ -12,6 +12,11 @@ import Background from "./pages/Background.tsx";
 import ObjectRemover from "./pages/ObjectRemover.tsx";
 import TextToSpeech from "./pages/TextToSpeech.tsx";
 import ThreeDModel from "./pages/ThreeDModel.tsx";
+import RestorePhoto from "./pages/RestorePhoto.tsx";
+import EnhancePhoto from "./pages/EnhancePhoto.tsx";
+import WatermarkRemover from "./pages/WatermarkRemover.tsx";
+
+
 
 import Pricing from "./pages/Pricing.tsx";
 
@@ -36,6 +41,9 @@ const App = () => (
           <Route path="/object-remover" element={<ProtectedRoute><ObjectRemover /></ProtectedRoute>} />
           <Route path="/tts" element={<ProtectedRoute><TextToSpeech /></ProtectedRoute>} />
           <Route path="/3d-model" element={<ProtectedRoute><ThreeDModel /></ProtectedRoute>} />
+          <Route path="/restore-photo" element={<ProtectedRoute><RestorePhoto /></ProtectedRoute>} />
+          <Route path="/enhance-photo" element={<ProtectedRoute><EnhancePhoto /></ProtectedRoute>} />
+          <Route path="/watermark-remover" element={<ProtectedRoute><WatermarkRemover /></ProtectedRoute>} />
           
           
           <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />

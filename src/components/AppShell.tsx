@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Menu, Wand2, Eraser, Mic, Box } from "lucide-react";
+import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Menu, Wand2, Eraser, Mic, Box, Sparkles, Zap, Droplets } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,9 +32,12 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
 
   const navItems = [
     { to: "/chat", label: "Chat", icon: MessageSquare },
+    { to: "/restore-photo", label: "Restore Old Photo", icon: Sparkles },
     { to: "/background", label: "AI Background Changer", icon: Wand2 },
     { to: "/object-remover", label: "AI Object Remover", icon: Eraser },
+    { to: "/enhance-photo", label: "Enhance Photo", icon: Zap },
     { to: "/tts", label: "Text to Speech", icon: Mic },
+    { to: "/watermark-remover", label: "Watermark Remover", icon: Droplets },
     { to: "/3d-model", label: "AI 3D Model", icon: Box },
     { to: "/images", label: "Images", icon: ImageIcon },
     { to: "/settings", label: "Settings", icon: Settings },
@@ -43,7 +46,7 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
   const Sidebar = (
     <aside className="w-72 h-full glass-strong border-r border-border flex flex-col">
       <Link to="/" className="p-5 flex items-center justify-center border-b border-border">
-        <Logo className="h-9" />
+        <Logo className="h-14" />
       </Link>
 
       <nav className="p-3 space-y-1">
