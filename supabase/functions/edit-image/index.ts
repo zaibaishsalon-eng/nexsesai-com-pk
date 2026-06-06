@@ -78,14 +78,29 @@ Deno.serve(async (req) => {
     }
 
     const data = await response.json();
-    const imageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-    if (!imageUrl) throw new Error("No image returned");
+    const msg = data.choices?.[0]?.message;
+    const imageUrl =
+      msg?.images?.[0]?.image_url?.url ||
+      msg?.images?.[0]?.url ||
+      (typeof msg?.content === "string" && msg.content.startsWith("data:image") ? msg.content : null);
+
+    if (!imageUrl) {
+      console.error("No image in AI response:", JSON.stringify(data).slice(0, 2000));
+      const textBack = typeof msg?.content === "string" ? msg.content : "";
+      return new Response(JSON.stringify({
+        error: textBack
+          ? `The AI refused this edit: ${textBack.slice(0, 300)}`
+          : "The AI didn't return an image. Try a different photo or a simpler prompt.",
+      }), {
+        status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     return new Response(JSON.stringify({ image_url: imageUrl }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
-    console.error("edit-image error:", e);
+    console.error("edit-image error:", e instanceof Error ? e.message : e);
     return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
