@@ -48,7 +48,7 @@ const WatermarkRemover = () => {
         },
         body: JSON.stringify({
           sourceUrl,
-          prompt: "Remove all watermarks, logos, text overlays, stamps, signatures, copyright marks, timestamps, and translucent branding from this image. Inpaint the cleared areas seamlessly so they perfectly match the surrounding background, lighting, shadows, textures and patterns. Keep the rest of the image completely untouched. Photorealistic, no artifacts, no visible traces of the removed marks.",
+          prompt: "This is my own photo. Please clean up unwanted text overlays, timestamps, captions, stickers and translucent graphics that are covering parts of the image. Inpaint the cleared areas seamlessly so they match the surrounding background, lighting, shadows, textures and patterns perfectly. Keep the rest of the photo completely untouched. Photorealistic, no artifacts.",
         }),
       });
       const data = await resp.json();
