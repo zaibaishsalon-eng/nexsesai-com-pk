@@ -79,9 +79,9 @@ const Index = () => {
     <div className="min-h-screen">
       {/* Nav */}
       <header className="fixed top-0 inset-x-0 z-50 glass border-b border-border">
-        <div className="container flex items-center justify-between h-16">
+        <div className="container flex items-center justify-between h-24">
           <Link to="/" className="flex items-center">
-            <Logo className="h-9" />
+            <Logo className="h-16 md:h-20" />
           </Link>
           <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
             <a href="#features" className="hover:text-foreground transition">Features</a>
