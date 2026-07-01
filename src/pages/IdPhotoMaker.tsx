@@ -56,6 +56,7 @@ const IdPhotoMaker = () => {
 
   const generate = async () => {
     if (!sourceUrl || !user) return;
+    if (!(await spend())) return;
     setLoading(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();
