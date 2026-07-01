@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Menu, Wand2, Eraser, Mic, Box, Sparkles, Zap, Droplets, IdCard } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { CreditsBadge } from "@/components/CreditsBadge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
@@ -107,7 +108,12 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
           <SheetContent side="left" className="p-0 w-72">{Sidebar}</SheetContent>
         </Sheet>
       </div>
-      <main className="flex-1 overflow-hidden">{children}</main>
+      <main className="flex-1 overflow-hidden flex flex-col">
+        <header className="h-14 shrink-0 border-b border-border glass flex items-center justify-end px-4 md:px-6 gap-3">
+          <CreditsBadge />
+        </header>
+        <div className="flex-1 overflow-hidden">{children}</div>
+      </main>
     </div>
   );
 };
