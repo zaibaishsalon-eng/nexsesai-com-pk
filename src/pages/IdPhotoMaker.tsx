@@ -27,6 +27,7 @@ const SIZE_OPTIONS = [
 
 const IdPhotoMaker = () => {
   const { user } = useAuth();
+  const { spend } = useCredits();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [sourceUrl, setSourceUrl] = useState<string | null>(null);
