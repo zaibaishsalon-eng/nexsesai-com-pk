@@ -265,7 +265,7 @@ const Index = () => {
           <div className="py-10 text-center">
             <div className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">Coming soon</div>
             <div
-              className="font-display text-5xl md:text-6xl font-extrabold leading-tight"
+              className="font-display text-4xl md:text-5xl font-extrabold leading-tight"
               style={{
                 backgroundImage: "linear-gradient(135deg, #f7d774 0%, #e6b325 35%, #fff2a8 55%, #b8860b 100%)",
                 WebkitBackgroundClip: "text",
@@ -274,7 +274,7 @@ const Index = () => {
                 textShadow: "0 0 30px rgba(230,179,37,0.35)",
               }}
             >
-              BIG UPDATE<br />JUNE 14
+              NEXT UPDATE<br />18 TO 19 JULY
             </div>
           </div>
         </DialogContent>
