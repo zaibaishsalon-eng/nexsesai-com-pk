@@ -23,6 +23,7 @@ import Pricing from "./pages/Pricing.tsx";
 
 import Settings from "./pages/Settings.tsx";
 import { ProtectedRoute } from "./components/ProtectedRoute.tsx";
+import { CreditsProvider } from "./hooks/useCredits.tsx";
 
 const queryClient = new QueryClient();
 
@@ -32,25 +33,25 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/pricing" element={<Pricing />} />
-          <Route path="/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
-          <Route path="/images" element={<ProtectedRoute><Images /></ProtectedRoute>} />
-          <Route path="/background" element={<ProtectedRoute><Background /></ProtectedRoute>} />
-          <Route path="/object-remover" element={<ProtectedRoute><ObjectRemover /></ProtectedRoute>} />
-          <Route path="/tts" element={<ProtectedRoute><TextToSpeech /></ProtectedRoute>} />
-          <Route path="/3d-model" element={<ProtectedRoute><ThreeDModel /></ProtectedRoute>} />
-          <Route path="/restore-photo" element={<ProtectedRoute><RestorePhoto /></ProtectedRoute>} />
-          <Route path="/enhance-photo" element={<ProtectedRoute><EnhancePhoto /></ProtectedRoute>} />
-          <Route path="/watermark-remover" element={<ProtectedRoute><WatermarkRemover /></ProtectedRoute>} />
-          <Route path="/id-photo" element={<ProtectedRoute><IdPhotoMaker /></ProtectedRoute>} />
-          
-          
-          <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <CreditsProvider>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/pricing" element={<Pricing />} />
+            <Route path="/chat" element={<ProtectedRoute><Chat /></ProtectedRoute>} />
+            <Route path="/images" element={<ProtectedRoute><Images /></ProtectedRoute>} />
+            <Route path="/background" element={<ProtectedRoute><Background /></ProtectedRoute>} />
+            <Route path="/object-remover" element={<ProtectedRoute><ObjectRemover /></ProtectedRoute>} />
+            <Route path="/tts" element={<ProtectedRoute><TextToSpeech /></ProtectedRoute>} />
+            <Route path="/3d-model" element={<ProtectedRoute><ThreeDModel /></ProtectedRoute>} />
+            <Route path="/restore-photo" element={<ProtectedRoute><RestorePhoto /></ProtectedRoute>} />
+            <Route path="/enhance-photo" element={<ProtectedRoute><EnhancePhoto /></ProtectedRoute>} />
+            <Route path="/watermark-remover" element={<ProtectedRoute><WatermarkRemover /></ProtectedRoute>} />
+            <Route path="/id-photo" element={<ProtectedRoute><IdPhotoMaker /></ProtectedRoute>} />
+            <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </CreditsProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
