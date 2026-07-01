@@ -39,6 +39,7 @@ const VOICES: Voice[] = [
 ];
 
 const TextToSpeech = () => {
+  const { spend } = useCredits();
   const [text, setText] = useState("");
   const [voiceId, setVoiceId] = useState(VOICES[0].id);
   const [filter, setFilter] = useState("");
