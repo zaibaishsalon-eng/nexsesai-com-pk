@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useCredits } from "@/hooks/useCredits";
 import { Mic, Play, Pause, Download, Loader2 } from "lucide-react";
 
 interface Voice {
@@ -38,6 +39,7 @@ const VOICES: Voice[] = [
 ];
 
 const TextToSpeech = () => {
+  const { spend } = useCredits();
   const [text, setText] = useState("");
   const [voiceId, setVoiceId] = useState(VOICES[0].id);
   const [filter, setFilter] = useState("");
@@ -58,6 +60,7 @@ const TextToSpeech = () => {
     const trimmed = text.trim();
     if (!trimmed) { toast.error("Enter some text"); return; }
     if (trimmed.length > 5000) { toast.error("Max 5000 characters"); return; }
+    if (!(await spend())) return;
     setLoading(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();

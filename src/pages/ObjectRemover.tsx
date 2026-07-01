@@ -6,6 +6,7 @@ import { Slider } from "@/components/ui/slider";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { useCredits } from "@/hooks/useCredits";
 import { Upload, Eraser, X, Download, Loader2, Brush, Undo2 } from "lucide-react";
 
 const MIN_BYTES = 1 * 1024 * 1024;
@@ -14,6 +15,7 @@ const MASK_COLOR = "rgba(255, 0, 255, 0.55)"; // bright magenta overlay
 
 const ObjectRemover = () => {
   const { user } = useAuth();
+  const { spend } = useCredits();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [prompt, setPrompt] = useState("");
@@ -139,6 +141,7 @@ const ObjectRemover = () => {
       toast.error("Paint over the object or describe what to remove");
       return;
     }
+    if (!(await spend())) return;
     setLoading(true);
     try {
       // Upload the (possibly masked) image

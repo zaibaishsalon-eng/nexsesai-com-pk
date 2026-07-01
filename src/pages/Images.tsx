@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Loader2, Sparkles, Download, ImageIcon, Upload, Wand2, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useCredits } from "@/hooks/useCredits";
 
 const styles = [
   { value: "default", label: "Default" },
@@ -23,6 +24,7 @@ interface Img { id: string; prompt: string; style: string | null; image_url: str
 
 const Images = () => {
   const { user } = useAuth();
+  const { spend } = useCredits();
   const [prompt, setPrompt] = useState("");
   const [style, setStyle] = useState("default");
   const [loading, setLoading] = useState(false);
@@ -49,6 +51,7 @@ const Images = () => {
     const p = prompt.trim();
     if (!p || !user) return;
     if (p.length > 1000) { toast.error("Prompt too long"); return; }
+    if (!(await spend())) return;
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("generate-image", { body: { prompt: p, style } });
@@ -108,6 +111,7 @@ const Images = () => {
     const p = tfPrompt.trim();
     if (!p) { toast.error("Describe the transformation"); return; }
     if (p.length > 1000) { toast.error("Prompt too long"); return; }
+    if (!(await spend())) return;
     setTfLoading(true);
     try {
       const ext = tfFile.name.split(".").pop() || "png";
