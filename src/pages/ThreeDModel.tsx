@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { useCredits } from "@/hooks/useCredits";
 import { Upload, Box, X, Download, Loader2 } from "lucide-react";
 
 const MIN_BYTES = 256 * 1024;            // 256 KB
@@ -11,6 +12,7 @@ const MAX_BYTES = 50 * 1024 * 1024;      // 50 MB
 
 const ThreeDModel = () => {
   const { user } = useAuth();
+  const { spend } = useCredits();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [sourceUrl, setSourceUrl] = useState<string | null>(null);
@@ -38,6 +40,7 @@ const ThreeDModel = () => {
 
   const generate = async () => {
     if (!sourceUrl || !user) return;
+    if (!(await spend())) return;
     setLoading(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();

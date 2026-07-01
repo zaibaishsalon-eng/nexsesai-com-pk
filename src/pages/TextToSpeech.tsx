@@ -60,6 +60,7 @@ const TextToSpeech = () => {
     const trimmed = text.trim();
     if (!trimmed) { toast.error("Enter some text"); return; }
     if (trimmed.length > 5000) { toast.error("Max 5000 characters"); return; }
+    if (!(await spend())) return;
     setLoading(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();

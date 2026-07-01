@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { useCredits } from "@/hooks/useCredits";
 import { Upload, IdCard, X, Download, Loader2 } from "lucide-react";
 
 const MIN_BYTES = 1 * 1024 * 1024;
