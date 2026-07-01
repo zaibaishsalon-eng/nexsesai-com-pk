@@ -33,8 +33,10 @@ const Settings = () => {
         setLanguage(data.language);
         document.documentElement.classList.toggle("dark", data.theme === "dark");
         document.documentElement.classList.toggle("light", data.theme === "light");
-        if (data.replicate_api_token) setSavedTokenMask(maskToken(data.replicate_api_token));
       }
+    });
+    supabase.functions.invoke("get-replicate-token-status").then(({ data }) => {
+      if (data?.hasToken && data.mask) setSavedTokenMask(data.mask);
     });
   }, [user]);
 
@@ -71,18 +73,18 @@ const Settings = () => {
     const token = replicateToken.trim();
     if (!token) { toast.error("Enter a token first"); return; }
     setSavingToken(true);
-    const { error } = await supabase.from("profiles").update({ replicate_api_token: token }).eq("id", user.id);
+    const { data, error } = await supabase.functions.invoke("save-replicate-token", { body: { token } });
     setSavingToken(false);
-    if (error) { toast.error("Could not save token"); return; }
-    setSavedTokenMask(maskToken(token));
+    if (error || !data?.ok) { toast.error(data?.error || "Could not save token"); return; }
+    setSavedTokenMask(data.mask ?? maskToken(token));
     setReplicateToken("");
     toast.success("Replicate token saved");
   };
 
   const removeToken = async () => {
     if (!user) return;
-    const { error } = await supabase.from("profiles").update({ replicate_api_token: null }).eq("id", user.id);
-    if (error) { toast.error("Could not remove"); return; }
+    const { data, error } = await supabase.functions.invoke("delete-replicate-token");
+    if (error || !data?.ok) { toast.error("Could not remove"); return; }
     setSavedTokenMask(null);
     setTestResult(null);
     toast.success("Token removed");
