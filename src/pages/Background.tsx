@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { useCredits } from "@/hooks/useCredits";
 import { Upload, Wand2, X, Download, Loader2 } from "lucide-react";
 
 const MIN_BYTES = 1 * 1024 * 1024;       // 1 MB
@@ -12,6 +13,7 @@ const MAX_BYTES = 50 * 1024 * 1024;      // 50 MB
 
 const Background = () => {
   const { user } = useAuth();
+  const { spend } = useCredits();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [sourceUrl, setSourceUrl] = useState<string | null>(null);
@@ -40,6 +42,7 @@ const Background = () => {
 
   const change = async () => {
     if (!sourceUrl || !prompt.trim() || !user) return;
+    if (!(await spend())) return;
     setLoading(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();
