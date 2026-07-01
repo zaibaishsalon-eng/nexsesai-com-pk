@@ -25,7 +25,7 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
   const refresh = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setCredits(null); return; }
-    const { data } = await supabase
+    const { data } = await (supabase as any)
       .from("profiles")
       .select("credits, credits_reset_at")
       .eq("id", user.id)
