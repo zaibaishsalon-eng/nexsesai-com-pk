@@ -154,7 +154,6 @@ export type Database = {
           language: string
           plan: string
           plan_updated_at: string
-          replicate_api_token: string | null
           theme: string
           updated_at: string
         }
@@ -166,7 +165,6 @@ export type Database = {
           language?: string
           plan?: string
           plan_updated_at?: string
-          replicate_api_token?: string | null
           theme?: string
           updated_at?: string
         }
@@ -178,9 +176,26 @@ export type Database = {
           language?: string
           plan?: string
           plan_updated_at?: string
-          replicate_api_token?: string | null
           theme?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      user_secrets: {
+        Row: {
+          replicate_api_token: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          replicate_api_token?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          replicate_api_token?: string | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
