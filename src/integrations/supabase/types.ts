@@ -149,6 +149,8 @@ export type Database = {
         Row: {
           avatar_url: string | null
           created_at: string
+          credits: number
+          credits_reset_at: string
           display_name: string | null
           id: string
           language: string
@@ -160,6 +162,8 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          credits?: number
+          credits_reset_at?: string
           display_name?: string | null
           id: string
           language?: string
@@ -171,6 +175,8 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           created_at?: string
+          credits?: number
+          credits_reset_at?: string
           display_name?: string | null
           id?: string
           language?: string
@@ -204,7 +210,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      consume_credit: { Args: never; Returns: number }
+      reset_daily_credits: { Args: never; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
