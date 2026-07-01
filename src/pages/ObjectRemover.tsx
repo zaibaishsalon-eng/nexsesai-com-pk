@@ -154,8 +154,8 @@ const ObjectRemover = () => {
 
       const { error: upErr } = await supabase.storage.from("user-images").upload(path, blob, { contentType: "image/png" });
       if (upErr) { toast.error("Upload failed"); setLoading(false); return; }
-      const { data } = supabase.storage.from("user-images").getPublicUrl(path);
-      const sourceUrl = data.publicUrl;
+      const { data } = await supabase.storage.from("user-images").createSignedUrl(path, 60 * 60 * 24 * 365);
+      const sourceUrl = data.signedUrl;
 
       const instruction = hasMask
         ? `Completely remove everything inside the bright magenta (pink) painted area in this image. Inpaint the cleared region seamlessly, matching the surrounding background, lighting, shadows, perspective and textures. Do not leave any pink color, no traces of the removed object. Keep everything outside the painted area perfectly untouched. Photorealistic, no artifacts.${prompt.trim() ? " Context: " + prompt.trim() : ""}`

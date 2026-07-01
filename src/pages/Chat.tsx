@@ -95,8 +95,8 @@ const Chat = () => {
         const path = `${user.id}/chat/${crypto.randomUUID()}.${ext}`;
         const { error } = await supabase.storage.from("user-images").upload(path, f, { contentType: f.type });
         if (error) { toast.error(`Upload failed: ${f.name}`); continue; }
-        const { data } = supabase.storage.from("user-images").getPublicUrl(path);
-        setAttachments((prev) => [...prev, { url: data.publicUrl, name: f.name }]);
+        const { data } = await supabase.storage.from("user-images").createSignedUrl(path, 60 * 60 * 24 * 365);
+        setAttachments((prev) => [...prev, { url: data.signedUrl, name: f.name }]);
       }
     } finally {
       setUploading(false);

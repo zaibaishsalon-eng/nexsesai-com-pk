@@ -78,9 +78,9 @@ const Images = () => {
         const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
         const { error: upErr } = await supabase.storage.from("user-images").upload(path, file, { contentType: file.type });
         if (upErr) throw upErr;
-        const { data: pub } = supabase.storage.from("user-images").getPublicUrl(path);
+        const { data: pub } = await supabase.storage.from("user-images").createSignedUrl(path, 60 * 60 * 24 * 365);
         await supabase.from("generated_images").insert({
-          user_id: user.id, prompt: `Imported: ${file.name}`, style: "imported", image_url: pub.publicUrl,
+          user_id: user.id, prompt: `Imported: ${file.name}`, style: "imported", image_url: pub.signedUrl,
         });
       }
       toast.success(`Imported ${list.length} image${list.length > 1 ? "s" : ""}`);
@@ -114,9 +114,9 @@ const Images = () => {
       const path = `${user.id}/source/${crypto.randomUUID()}.${ext}`;
       const { error: upErr } = await supabase.storage.from("user-images").upload(path, tfFile, { contentType: tfFile.type });
       if (upErr) throw upErr;
-      const { data: pub } = supabase.storage.from("user-images").getPublicUrl(path);
+      const { data: pub } = await supabase.storage.from("user-images").createSignedUrl(path, 60 * 60 * 24 * 365);
       const { data, error } = await supabase.functions.invoke("edit-image", {
-        body: { sourceUrl: pub.publicUrl, prompt: p, style: tfStyle },
+        body: { sourceUrl: pub.signedUrl, prompt: p, style: tfStyle },
       });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
