@@ -43,9 +43,9 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
   }, [refresh]);
 
   const spend = useCallback(async () => {
-    const { data, error } = await (supabase as any).rpc("consume_credit");
+    const { data, error } = await (supabase as any).functions.invoke("consume-credit");
     if (error) { setOutOpen(true); return false; }
-    const remaining = (data as unknown as number) ?? -1;
+    const remaining = (data?.remaining as number | undefined) ?? -1;
     if (remaining < 0) {
       setCredits(0);
       setOutOpen(true);
