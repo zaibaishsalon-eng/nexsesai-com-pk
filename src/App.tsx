@@ -49,6 +49,7 @@ const App = () => (
             <Route path="/enhance-photo" element={<ProtectedRoute><EnhancePhoto /></ProtectedRoute>} />
             <Route path="/watermark-remover" element={<ProtectedRoute><WatermarkRemover /></ProtectedRoute>} />
             <Route path="/id-photo" element={<ProtectedRoute><IdPhotoMaker /></ProtectedRoute>} />
+            <Route path="/virtual-tryon" element={<ProtectedRoute><VirtualTryOn /></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
