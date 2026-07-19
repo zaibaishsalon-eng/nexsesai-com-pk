@@ -16,6 +16,7 @@ import RestorePhoto from "./pages/RestorePhoto.tsx";
 import EnhancePhoto from "./pages/EnhancePhoto.tsx";
 import WatermarkRemover from "./pages/WatermarkRemover.tsx";
 import IdPhotoMaker from "./pages/IdPhotoMaker.tsx";
+import VirtualTryOn from "./pages/VirtualTryOn.tsx";
 
 
 
@@ -48,6 +49,7 @@ const App = () => (
             <Route path="/enhance-photo" element={<ProtectedRoute><EnhancePhoto /></ProtectedRoute>} />
             <Route path="/watermark-remover" element={<ProtectedRoute><WatermarkRemover /></ProtectedRoute>} />
             <Route path="/id-photo" element={<ProtectedRoute><IdPhotoMaker /></ProtectedRoute>} />
+            <Route path="/virtual-tryon" element={<ProtectedRoute><VirtualTryOn /></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
