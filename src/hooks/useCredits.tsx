@@ -25,6 +25,13 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
   const refresh = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setCredits(null); return; }
+    // Check for new-day reset via server, then read fresh values.
+    const { data: checked } = await (supabase as any).functions.invoke("check-credits");
+    if (checked && typeof checked.credits === "number") {
+      setCredits(checked.credits);
+      setResetAt(checked.resetAt ?? null);
+      return;
+    }
     const { data } = await (supabase as any)
       .from("profiles")
       .select("credits, credits_reset_at")
