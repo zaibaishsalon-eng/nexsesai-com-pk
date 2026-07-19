@@ -154,6 +154,7 @@ export type Database = {
           display_name: string | null
           id: string
           language: string
+          last_login_date: string | null
           plan: string
           plan_updated_at: string
           theme: string
@@ -167,6 +168,7 @@ export type Database = {
           display_name?: string | null
           id: string
           language?: string
+          last_login_date?: string | null
           plan?: string
           plan_updated_at?: string
           theme?: string
@@ -180,6 +182,7 @@ export type Database = {
           display_name?: string | null
           id?: string
           language?: string
+          last_login_date?: string | null
           plan?: string
           plan_updated_at?: string
           theme?: string
@@ -210,6 +213,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_and_reset_credits: {
+        Args: never
+        Returns: {
+          credits: number
+          last_login_date: string
+        }[]
+      }
       consume_credit: { Args: never; Returns: number }
       reset_daily_credits: { Args: never; Returns: undefined }
     }
