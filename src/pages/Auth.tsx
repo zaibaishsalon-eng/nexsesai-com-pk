@@ -39,11 +39,16 @@ const Auth = () => {
     setLoading(true);
     try {
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email, password,
           options: { emailRedirectTo: `${window.location.origin}/chat` },
         });
         if (error) throw error;
+        // Instant access — no email confirmation step needed.
+        if (!data.session) {
+          const { error: siErr } = await supabase.auth.signInWithPassword({ email, password });
+          if (siErr) throw siErr;
+        }
         toast.success("Welcome to Nexses!");
         navigate("/chat");
       } else {
