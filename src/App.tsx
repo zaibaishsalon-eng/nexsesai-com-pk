@@ -17,6 +17,7 @@ import EnhancePhoto from "./pages/EnhancePhoto.tsx";
 import WatermarkRemover from "./pages/WatermarkRemover.tsx";
 import IdPhotoMaker from "./pages/IdPhotoMaker.tsx";
 import VirtualTryOn from "./pages/VirtualTryOn.tsx";
+import VideoGenerator from "./pages/VideoGenerator.tsx";
 
 
 
