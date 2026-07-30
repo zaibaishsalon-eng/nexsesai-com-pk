@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lovable.app
+Sitemap: https://nexsesai-com-pk.lovable.app/sitemap.xml
