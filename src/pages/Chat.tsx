@@ -114,7 +114,7 @@ const Chat = () => {
   const send = async () => {
     const text = input.trim();
     if ((!text && attachments.length === 0) || streaming || !user) return;
-    if (!(await spend())) return;
+    
     setInput("");
 
     let activeConvId = convId;
