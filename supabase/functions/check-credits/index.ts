@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
       .select('credits, last_login_date, credits_reset_at')
       .eq('id', userId).maybeSingle();
 
-    let credits = profile?.credits ?? 10;
+    let credits = profile?.credits ?? 15;
     let resetAt = profile?.credits_reset_at ?? `${tomorrow}T00:00:00Z`;
     const last = profile?.last_login_date as string | null | undefined;
 
@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
       const { data: updated } = await admin
         .from('profiles')
         .update({
-          credits: 10,
+          credits: 15,
           last_login_date: today,
           credits_reset_at: `${tomorrow}T00:00:00Z`,
         })
