@@ -6,7 +6,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Send, Sparkles, User, Telescope, Paperclip, X, Loader2, Mic, MicOff } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { useCredits } from "@/hooks/useCredits";
 
 interface Msg { id?: string; role: "user" | "assistant"; content: string }
 interface Attachment { url: string; name: string }
