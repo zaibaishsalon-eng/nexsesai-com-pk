@@ -12,7 +12,8 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-const MODEL = "minimax/video-01"; // supports prompt + optional first_frame_image
+// hailuo-02 supports prompt + optional first_frame_image + duration (6 or 10 seconds)
+const MODEL = "minimax/hailuo-02";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
