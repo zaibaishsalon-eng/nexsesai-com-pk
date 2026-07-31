@@ -21,7 +21,7 @@ const extractImageUrls = (text: string): string[] => {
 
 const Chat = () => {
   const { user } = useAuth();
-  const { spend } = useCredits();
+
   const [convId, setConvId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
