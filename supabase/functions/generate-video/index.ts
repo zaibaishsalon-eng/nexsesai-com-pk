@@ -12,7 +12,8 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-const MODEL = "minimax/video-01"; // supports prompt + optional first_frame_image
+// hailuo-02 supports prompt + optional first_frame_image + duration (6 or 10 seconds)
+const MODEL = "minimax/hailuo-02";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -79,7 +80,8 @@ Deno.serve(async (req) => {
     if (prompt.length < 1 || prompt.length > 1500) return json({ error: "Prompt must be 1–1500 characters" }, 400);
     if (imageUrl && imageUrl.length > 2000) return json({ error: "Invalid imageUrl" }, 400);
 
-    const input: Record<string, unknown> = { prompt, prompt_optimizer: true };
+    const duration = body?.duration === 6 ? 6 : 10; // seconds per clip (model limit)
+    const input: Record<string, unknown> = { prompt, prompt_optimizer: true, duration, resolution: "768p" };
     if (imageUrl) input.first_frame_image = imageUrl;
 
     const res = await fetch(`https://api.replicate.com/v1/models/${MODEL}/predictions`, {

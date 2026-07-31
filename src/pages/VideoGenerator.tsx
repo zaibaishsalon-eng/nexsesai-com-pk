@@ -17,6 +17,13 @@ const IDEAS = [
   "A cup of coffee steaming on a wooden table, soft morning light, gentle zoom",
 ];
 
+// Each render is a 6s or 10s clip; longer videos are built from continuous clips.
+const LENGTHS = [
+  { label: "6 sec", total: 6, clip: 6, clips: 1 },
+  { label: "10 sec", total: 10, clip: 10, clips: 1 },
+  { label: "20 sec", total: 20, clip: 10, clips: 2 },
+];
+
 const VideoGenerator = () => {
   const { user } = useAuth();
   const { spend } = useCredits();
@@ -27,10 +34,12 @@ const VideoGenerator = () => {
   const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
   const [statusText, setStatusText] = useState("");
-  const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const pollRef = useRef<number | null>(null);
+  const [lengthIdx, setLengthIdx] = useState(1);
+  const [clips, setClips] = useState<string[]>([]);
+  const [playing, setPlaying] = useState(0);
+  const cancelled = useRef(false);
 
-  useEffect(() => () => { if (pollRef.current) window.clearInterval(pollRef.current); }, []);
+  useEffect(() => () => { cancelled.current = true; }, []);
 
   const callFn = async (payload: Record<string, unknown>) => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -60,40 +69,59 @@ const VideoGenerator = () => {
     setImageUrl(data?.signedUrl ?? null);
   };
 
-  const startPolling = (predictionId: string) => {
-    pollRef.current = window.setInterval(async () => {
-      const { data } = await callFn({ action: "status", predictionId });
-      if (data?.status === "succeeded" && data.video_url) {
-        if (pollRef.current) window.clearInterval(pollRef.current);
-        setVideoUrl(data.video_url);
-        setLoading(false);
-        setStatusText("");
-        toast.success("Your video is ready");
-      } else if (data?.status === "failed" || data?.status === "canceled") {
-        if (pollRef.current) window.clearInterval(pollRef.current);
-        setLoading(false);
-        setStatusText("");
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  // Renders one clip and resolves with its URL (or null on failure).
+  const renderClip = async (
+    clipPrompt: string,
+    duration: number,
+    firstFrame: string | null,
+    label: string,
+  ): Promise<string | null> => {
+    const { ok, data } = await callFn({ prompt: clipPrompt, imageUrl: firstFrame, duration });
+    if (!ok || !data?.predictionId) {
+      toast.error(data?.error || "Could not start generation");
+      return null;
+    }
+    for (let i = 0; i < 240; i++) {
+      if (cancelled.current) return null;
+      await sleep(5000);
+      const { data: s } = await callFn({ action: "status", predictionId: data.predictionId });
+      if (s?.status === "succeeded" && s.video_url) return s.video_url as string;
+      if (s?.status === "failed" || s?.status === "canceled") {
         toast.error("Video generation failed");
-      } else {
-        setStatusText(data?.status === "processing" ? "Rendering your video…" : "Queued…");
+        return null;
       }
-    }, 5000);
+      setStatusText(`${label} — ${s?.status === "processing" ? "rendering" : "queued"}…`);
+    }
+    toast.error("Generation timed out");
+    return null;
   };
 
   const generate = async () => {
     if (!prompt.trim() || !user) return;
+    const preset = LENGTHS[lengthIdx];
     if (!(await spend())) return;
+
+    cancelled.current = false;
     setLoading(true);
-    setVideoUrl(null);
+    setClips([]);
+    setPlaying(0);
     setStatusText("Starting…");
-    const { ok, data } = await callFn({ prompt: prompt.trim(), imageUrl });
-    if (!ok || !data?.predictionId) {
-      setLoading(false);
-      setStatusText("");
-      toast.error(data?.error || "Could not start generation");
-      return;
+
+    const base = prompt.trim();
+    const done: string[] = [];
+    for (let n = 0; n < preset.clips; n++) {
+      const label = preset.clips > 1 ? `Part ${n + 1}/${preset.clips}` : "Rendering";
+      const clipPrompt = n === 0 ? base : `${base}. Continue the same scene seamlessly, part ${n + 1}, matching style, lighting and camera motion.`;
+      const url = await renderClip(clipPrompt, preset.clip, n === 0 ? imageUrl : null, label);
+      if (!url) { setLoading(false); setStatusText(""); return; }
+      done.push(url);
+      setClips([...done]);
     }
-    startPolling(data.predictionId);
+    setLoading(false);
+    setStatusText("");
+    toast.success(`Your ${preset.total}s video is ready`);
   };
 
   return (
@@ -102,7 +130,7 @@ const VideoGenerator = () => {
         <div className="max-w-5xl mx-auto space-y-6">
           <div className="space-y-1">
             <h1 className="font-display text-3xl md:text-4xl font-bold text-gradient">AI Video Generator</h1>
-            <p className="text-muted-foreground">Turn text — or a single photo — into a short cinematic AI video.</p>
+            <p className="text-muted-foreground">Turn text — or a single photo — into cinematic AI video, up to 20 seconds.</p>
           </div>
 
           <div className="glass rounded-2xl p-6 space-y-6">
@@ -125,6 +153,23 @@ const VideoGenerator = () => {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                <div>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Length</p>
+                  <div className="flex gap-2">
+                    {LENGTHS.map((l, idx) => (
+                      <button key={l.label} onClick={() => setLengthIdx(idx)} disabled={loading}
+                        className={`px-3 py-1.5 text-sm rounded-full border transition-colors ${
+                          idx === lengthIdx ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-foreground"
+                        }`}>
+                        {l.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    20 sec renders as two continuous 10 sec parts that play back to back.
+                  </p>
                 </div>
 
                 <div>
@@ -157,12 +202,35 @@ const VideoGenerator = () => {
 
               <div>
                 <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Result</p>
-                {videoUrl ? (
+                {clips.length > 0 ? (
                   <>
-                    <video src={videoUrl} controls className="w-full aspect-video rounded-xl border border-border bg-black" />
-                    <a href={videoUrl} download="nexses-video.mp4" target="_blank" rel="noreferrer">
-                      <Button variant="outline" size="sm" className="mt-2 gap-2"><Download className="w-4 h-4" />Download</Button>
-                    </a>
+                    <video
+                      key={clips[playing]}
+                      src={clips[playing]}
+                      controls
+                      autoPlay
+                      onEnded={() => { if (playing < clips.length - 1) setPlaying(playing + 1); }}
+                      className="w-full aspect-video rounded-xl border border-border bg-black"
+                    />
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                      {clips.length > 1 && clips.map((_, i) => (
+                        <Button key={i} size="sm" variant={i === playing ? "default" : "outline"} onClick={() => setPlaying(i)}>
+                          Part {i + 1}
+                        </Button>
+                      ))}
+                      {clips.map((c, i) => (
+                        <a key={c} href={c} download={`nexses-video-${i + 1}.mp4`} target="_blank" rel="noreferrer">
+                          <Button variant="outline" size="sm" className="gap-2">
+                            <Download className="w-4 h-4" />{clips.length > 1 ? `Part ${i + 1}` : "Download"}
+                          </Button>
+                        </a>
+                      ))}
+                    </div>
+                    {loading && (
+                      <p className="text-xs text-muted-foreground mt-2 flex items-center gap-2">
+                        <Loader2 className="w-3 h-3 animate-spin" />{statusText}
+                      </p>
+                    )}
                   </>
                 ) : (
                   <div className="aspect-video rounded-xl border border-dashed border-border flex flex-col items-center justify-center gap-2 text-muted-foreground text-sm">
@@ -175,12 +243,12 @@ const VideoGenerator = () => {
             <Button onClick={generate} disabled={!prompt.trim() || loading}
               className="w-full bg-gradient-primary text-primary-foreground border-0 gap-2">
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-              {loading ? statusText || "Generating…" : "Generate video"}
+              {loading ? statusText || "Generating…" : `Generate ${LENGTHS[lengthIdx].label} video`}
             </Button>
 
             <p className="text-xs text-muted-foreground">
               Videos render on Replicate using your own API token — add it in{" "}
-              <Link to="/settings" className="text-primary underline">Settings</Link>. Generation usually takes 1–3 minutes.
+              <Link to="/settings" className="text-primary underline">Settings</Link>. Each clip usually takes 1–3 minutes.
             </p>
           </div>
         </div>

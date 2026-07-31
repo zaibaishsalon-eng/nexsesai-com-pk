@@ -37,24 +37,32 @@ const Auth = () => {
       return;
     }
     setLoading(true);
+    const creds = { email: parsed.data.email, password: parsed.data.password };
     try {
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
-          email, password,
-          options: { emailRedirectTo: `${window.location.origin}/chat` },
-        });
-        if (error) throw error;
-        // Instant access — no email confirmation step needed.
-        if (!data.session) {
-          const { error: siErr } = await supabase.auth.signInWithPassword({ email, password });
+        const { data, error } = await supabase.auth.signUp(creds);
+        if (error) {
+          // Already registered? Sign them straight in instead of blocking with an error.
+          if (/registered|exists/i.test(error.message)) {
+            const { error: siErr } = await supabase.auth.signInWithPassword(creds);
+            if (siErr) throw siErr;
+            navigate("/chat", { replace: true });
+            return;
+          }
+          throw error;
+        }
+        if (data.session) {
+          navigate("/chat", { replace: true });
+        } else {
+          const { error: siErr } = await supabase.auth.signInWithPassword(creds);
           if (siErr) throw siErr;
+          navigate("/chat", { replace: true });
         }
         toast.success("Welcome to Nexses!");
-        navigate("/chat");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword(creds);
         if (error) throw error;
-        navigate("/chat");
+        navigate("/chat", { replace: true });
       }
     } catch (err: any) {
       toast.error(err.message || "Authentication failed");
