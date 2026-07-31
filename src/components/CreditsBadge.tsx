@@ -35,7 +35,7 @@ export const CreditsBadge = () => {
         } hover:opacity-90 transition`}
         title="Your daily credits. Click to upgrade.">
         <Zap className="w-3.5 h-3.5" />
-        {credits} / 10
+        {credits} / 15
       </Link>
       <div className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs text-muted-foreground glass border border-border" title="Time until credits refresh">
         <Clock className="w-3.5 h-3.5" />
