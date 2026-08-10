@@ -24,9 +24,12 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    // getSession() reads the locally cached session — no network round-trip.
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) navigate("/chat");
+      if (active && session) navigate("/chat", { replace: true });
     });
+    return () => { active = false; };
   }, [navigate]);
 
   const submit = async (e: React.FormEvent) => {
@@ -38,6 +41,8 @@ const Auth = () => {
     }
     setLoading(true);
     const creds = { email: parsed.data.email, password: parsed.data.password };
+    // Single network call in the happy path: auto-confirm means signUp() returns
+    // a live session, so we redirect straight away with no follow-up sign-in.
     try {
       if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp(creds);
@@ -51,23 +56,24 @@ const Auth = () => {
           }
           throw error;
         }
-        if (data.session) {
-          navigate("/chat", { replace: true });
-        } else {
+        if (!data.session) {
           const { error: siErr } = await supabase.auth.signInWithPassword(creds);
           if (siErr) throw siErr;
-          navigate("/chat", { replace: true });
         }
-        toast.success("Welcome to Nexses!");
-      } else {
-        const { error } = await supabase.auth.signInWithPassword(creds);
-        if (error) throw error;
         navigate("/chat", { replace: true });
+        toast.success("Welcome to Nexses!");
+        return;
       }
+      const { error } = await supabase.auth.signInWithPassword(creds);
+      if (error) throw error;
+      navigate("/chat", { replace: true });
+      return;
     } catch (err: any) {
       toast.error(err.message || "Authentication failed");
-    } finally {
       setLoading(false);
+    }
+  };
+
     }
   };
 
