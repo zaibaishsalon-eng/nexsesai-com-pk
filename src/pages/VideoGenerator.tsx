@@ -18,17 +18,19 @@ const IDEAS = [
 ];
 
 // Each render is a 4s, 6s or 10s clip; longer videos are built from continuous clips.
+// cost = Nexses daily credits charged for that length.
 const LENGTHS = [
-  { label: "4 sec", total: 4, clip: 4, clips: 1, hint: "cheapest" },
-  { label: "6 sec", total: 6, clip: 6, clips: 1, hint: "" },
-  { label: "10 sec", total: 10, clip: 10, clips: 1, hint: "" },
-  { label: "20 sec", total: 20, clip: 10, clips: 2, hint: "" },
+  { label: "4 sec", total: 4, clip: 4, clips: 1, cost: 1 },
+  { label: "6 sec", total: 6, clip: 6, clips: 1, cost: 1 },
+  { label: "10 sec", total: 10, clip: 10, clips: 1, cost: 2 },
+  { label: "20 sec", total: 20, clip: 10, clips: 2, cost: 3 },
 ];
+
 
 
 const VideoGenerator = () => {
   const { user } = useAuth();
-  const { spend } = useCredits();
+  const { spend, credits } = useCredits();
 
   const [prompt, setPrompt] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
@@ -122,6 +124,12 @@ const VideoGenerator = () => {
     busy.current = true;
     const preset = LENGTHS[lengthIdx];
 
+    // Check + charge the credit cost for this length before generating.
+    if (credits !== null && credits < preset.cost) {
+      toast.error(`This ${preset.total}s video costs ${preset.cost} credits — you have ${credits}.`);
+    }
+    if (!(await spend(preset.cost))) { busy.current = false; return; }
+
     cancelled.current = false;
     setLoading(true);
     setClips([]);
@@ -134,12 +142,14 @@ const VideoGenerator = () => {
       const label = preset.clips > 1 ? `Part ${n + 1}/${preset.clips}` : "Rendering";
       const clipPrompt = n === 0 ? base : `${base}. Continue the same scene seamlessly, part ${n + 1}, matching style, lighting and camera motion.`;
       const url = await renderClip(clipPrompt, preset.clip, n === 0 ? imageUrl : null, label);
-      if (!url) { setLoading(false); setStatusText(""); busy.current = false; return; }
-      // Only charge the user once the first clip actually rendered.
-      if (n === 0 && !(await spend())) { setLoading(false); setStatusText(""); busy.current = false; return; }
+      if (!url) {
+        setLoading(false); setStatusText(""); busy.current = false; return;
+      }
+
       done.push(url);
       setClips([...done]);
     }
+
     setLoading(false);
     setStatusText("");
     busy.current = false;
@@ -185,13 +195,15 @@ const VideoGenerator = () => {
                         className={`px-3 py-1.5 text-sm rounded-full border transition-colors ${
                           idx === lengthIdx ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-foreground"
                         }`}>
-                        {l.label}
+                        {l.label} · {l.cost} {l.cost === 1 ? "credit" : "credits"}
                       </button>
                     ))}
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">
-                    Longer clips cost more workspace AI credits — pick 4 sec if a render fails with a credit error. 20 sec renders as two continuous 10 sec parts.
+                    Credits are deducted when you start a render — 6 sec = 1, 10 sec = 2, 20 sec = 3.
+                    {credits !== null && ` You have ${credits}.`} 20 sec renders as two continuous 10 sec parts.
                   </p>
+
 
                 </div>
 
