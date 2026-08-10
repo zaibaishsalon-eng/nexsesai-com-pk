@@ -91,6 +91,10 @@ const VideoGenerator = () => {
         await sleep(10000);
         continue;
       }
+      if (res.data?.outOfWorkspaceCredits || /not enough credits/i.test(msg)) {
+        toast.error("Video generation is temporarily unavailable — the AI video balance is exhausted. Please try again later.");
+        return null;
+      }
       toast.error(msg || "Could not start generation");
       return null;
     }
@@ -115,7 +119,6 @@ const VideoGenerator = () => {
     if (!prompt.trim() || !user || busy.current || loading) return;
     busy.current = true;
     const preset = LENGTHS[lengthIdx];
-    if (!(await spend())) { busy.current = false; return; }
 
     cancelled.current = false;
     setLoading(true);
@@ -130,6 +133,8 @@ const VideoGenerator = () => {
       const clipPrompt = n === 0 ? base : `${base}. Continue the same scene seamlessly, part ${n + 1}, matching style, lighting and camera motion.`;
       const url = await renderClip(clipPrompt, preset.clip, n === 0 ? imageUrl : null, label);
       if (!url) { setLoading(false); setStatusText(""); busy.current = false; return; }
+      // Only charge the user once the first clip actually rendered.
+      if (n === 0 && !(await spend())) { setLoading(false); setStatusText(""); busy.current = false; return; }
       done.push(url);
       setClips([...done]);
     }

@@ -151,7 +151,13 @@ Deno.serve(async (req) => {
       });
       if (!createRes.ok) {
         const err = await createRes.json().catch(() => null);
-        return json({ error: err?.message ?? "Video generation failed to start." }, createRes.status === 429 ? 429 : 502);
+        // 402 = workspace AI credit balance too low; 400 = bad prompt/image. Both are terminal:
+        // pass the status and message straight through so the UI can explain it properly.
+        const passthrough = createRes.status === 429 || createRes.status === 402 || createRes.status === 400;
+        return json(
+          { error: err?.message ?? "Video generation failed to start.", outOfWorkspaceCredits: createRes.status === 402 },
+          passthrough ? createRes.status : 502,
+        );
       }
       const job = await createRes.json();
       await admin.from("generated_videos").insert({
