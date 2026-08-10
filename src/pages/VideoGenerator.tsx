@@ -18,12 +18,14 @@ const IDEAS = [
 ];
 
 // Each render is a 4s, 6s or 10s clip; longer videos are built from continuous clips.
+// cost = Nexses daily credits charged for that length.
 const LENGTHS = [
-  { label: "4 sec", total: 4, clip: 4, clips: 1, hint: "cheapest" },
-  { label: "6 sec", total: 6, clip: 6, clips: 1, hint: "" },
-  { label: "10 sec", total: 10, clip: 10, clips: 1, hint: "" },
-  { label: "20 sec", total: 20, clip: 10, clips: 2, hint: "" },
+  { label: "4 sec", total: 4, clip: 4, clips: 1, cost: 1 },
+  { label: "6 sec", total: 6, clip: 6, clips: 1, cost: 1 },
+  { label: "10 sec", total: 10, clip: 10, clips: 1, cost: 2 },
+  { label: "20 sec", total: 20, clip: 10, clips: 2, cost: 3 },
 ];
+
 
 
 const VideoGenerator = () => {
