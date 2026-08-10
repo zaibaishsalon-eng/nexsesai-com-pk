@@ -135,7 +135,9 @@ Deno.serve(async (req) => {
     if (prompt.length < 1 || prompt.length > 1500) return json({ error: "Prompt must be 1–1500 characters" }, 400);
     if (imageUrl && imageUrl.length > 2000) return json({ error: "Invalid imageUrl" }, 400);
 
-    const duration = body?.duration === 6 ? 6 : 10; // seconds per clip (model limit)
+    const reqDur = Number(body?.duration);
+    const duration = reqDur === 6 || reqDur === 4 ? 6 : 10; // Replicate model supports 6 or 10
+    const gwSeconds = reqDur === 4 ? "4" : reqDur === 6 ? "6" : "8"; // gateway allows 4/6/8
 
     if (useGateway) {
       const createRes = await fetch(`${GATEWAY}/videos`, {
@@ -144,8 +146,9 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           model: "google/veo-3.1-lite",
           prompt,
-          seconds: duration === 6 ? "6" : "8",
+          seconds: gwSeconds,
           size: "1280x720",
+
           ...(imageUrl ? { input_reference: await toDataUrl(imageUrl) } : {}),
         }),
       });
