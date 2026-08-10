@@ -38,6 +38,7 @@ const VideoGenerator = () => {
   const [clips, setClips] = useState<string[]>([]);
   const [playing, setPlaying] = useState(0);
   const cancelled = useRef(false);
+  const busy = useRef(false);
 
   useEffect(() => () => { cancelled.current = true; }, []);
 
@@ -78,11 +79,23 @@ const VideoGenerator = () => {
     firstFrame: string | null,
     label: string,
   ): Promise<string | null> => {
-    const { ok, data } = await callFn({ prompt: clipPrompt, imageUrl: firstFrame, duration });
-    if (!ok || !data?.predictionId) {
-      toast.error(data?.error || "Could not start generation");
+    // The provider allows only one video job at a time — wait it out instead of failing.
+    let started: { ok: boolean; data: any } | null = null;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      if (cancelled.current) return null;
+      const res = await callFn({ prompt: clipPrompt, imageUrl: firstFrame, duration });
+      if (res.ok && res.data?.predictionId) { started = res; break; }
+      const msg = String(res.data?.error ?? "");
+      if (/already has .* videos generating|rate limit/i.test(msg)) {
+        setStatusText("Waiting for a free video slot…");
+        await sleep(10000);
+        continue;
+      }
+      toast.error(msg || "Could not start generation");
       return null;
     }
+    if (!started) { toast.error("Video service is busy. Please try again shortly."); return null; }
+    const data = started.data;
     for (let i = 0; i < 240; i++) {
       if (cancelled.current) return null;
       await sleep(5000);
@@ -99,9 +112,10 @@ const VideoGenerator = () => {
   };
 
   const generate = async () => {
-    if (!prompt.trim() || !user) return;
+    if (!prompt.trim() || !user || busy.current || loading) return;
+    busy.current = true;
     const preset = LENGTHS[lengthIdx];
-    if (!(await spend())) return;
+    if (!(await spend())) { busy.current = false; return; }
 
     cancelled.current = false;
     setLoading(true);
@@ -115,12 +129,13 @@ const VideoGenerator = () => {
       const label = preset.clips > 1 ? `Part ${n + 1}/${preset.clips}` : "Rendering";
       const clipPrompt = n === 0 ? base : `${base}. Continue the same scene seamlessly, part ${n + 1}, matching style, lighting and camera motion.`;
       const url = await renderClip(clipPrompt, preset.clip, n === 0 ? imageUrl : null, label);
-      if (!url) { setLoading(false); setStatusText(""); return; }
+      if (!url) { setLoading(false); setStatusText(""); busy.current = false; return; }
       done.push(url);
       setClips([...done]);
     }
     setLoading(false);
     setStatusText("");
+    busy.current = false;
     toast.success(`Your ${preset.total}s video is ready`);
   };
 
