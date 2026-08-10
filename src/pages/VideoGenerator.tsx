@@ -124,6 +124,12 @@ const VideoGenerator = () => {
     busy.current = true;
     const preset = LENGTHS[lengthIdx];
 
+    // Check + charge the credit cost for this length before generating.
+    if (credits !== null && credits < preset.cost) {
+      toast.error(`This ${preset.total}s video costs ${preset.cost} credits — you have ${credits}.`);
+    }
+    if (!(await spend(preset.cost))) { busy.current = false; return; }
+
     cancelled.current = false;
     setLoading(true);
     setClips([]);
@@ -136,12 +142,15 @@ const VideoGenerator = () => {
       const label = preset.clips > 1 ? `Part ${n + 1}/${preset.clips}` : "Rendering";
       const clipPrompt = n === 0 ? base : `${base}. Continue the same scene seamlessly, part ${n + 1}, matching style, lighting and camera motion.`;
       const url = await renderClip(clipPrompt, preset.clip, n === 0 ? imageUrl : null, label);
-      if (!url) { setLoading(false); setStatusText(""); busy.current = false; return; }
-      // Only charge the user once the first clip actually rendered.
-      if (n === 0 && !(await spend())) { setLoading(false); setStatusText(""); busy.current = false; return; }
+      if (!url) {
+        // Generation failed — give the credits back.
+        await refund(preset.cost);
+        setLoading(false); setStatusText(""); busy.current = false; return;
+      }
       done.push(url);
       setClips([...done]);
     }
+
     setLoading(false);
     setStatusText("");
     busy.current = false;
