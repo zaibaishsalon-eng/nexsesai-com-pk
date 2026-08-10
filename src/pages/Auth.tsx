@@ -74,8 +74,7 @@ const Auth = () => {
     }
   };
 
-    }
-  };
+
 
   const signInWithGoogle = async () => {
     setLoading(true);
