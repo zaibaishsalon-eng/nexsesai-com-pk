@@ -30,18 +30,26 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     );
 
+    // How many credits to spend (1 by default, max 10 per call).
+    let amount = 1;
+    try {
+      const body = await req.json();
+      const n = Number(body?.amount);
+      if (Number.isInteger(n) && n >= 1 && n <= 10) amount = n;
+    } catch (_) { /* no body = spend 1 */ }
+
     // Optimistic decrement with retry to avoid races.
     for (let attempt = 0; attempt < 3; attempt++) {
       const { data: cur } = await admin
         .from('profiles').select('credits').eq('id', userId).maybeSingle();
       const c = (cur?.credits as number | undefined) ?? 0;
-      if (c <= 0) {
-        return new Response(JSON.stringify({ remaining: -1 }), {
+      if (c < amount) {
+        return new Response(JSON.stringify({ remaining: -1, balance: c, required: amount }), {
           headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
       const { data: after } = await admin
-        .from('profiles').update({ credits: c - 1 })
+        .from('profiles').update({ credits: c - amount })
         .eq('id', userId).eq('credits', c)
         .select('credits').maybeSingle();
       if (after) {
@@ -50,6 +58,7 @@ Deno.serve(async (req) => {
         });
       }
     }
+
     return new Response(JSON.stringify({ error: 'conflict' }), {
       status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

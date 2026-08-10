@@ -10,9 +10,10 @@ interface CreditsCtx {
   credits: number | null;
   resetAt: string | null;
   refresh: () => Promise<void>;
-  /** Attempts to spend 1 credit. Returns true if action may proceed. Shows out-of-credits dialog otherwise. */
-  spend: () => Promise<boolean>;
+  /** Attempts to spend `amount` credits (default 1). Returns true if action may proceed. Shows out-of-credits dialog otherwise. */
+  spend: (amount?: number) => Promise<boolean>;
 }
+
 
 const Ctx = createContext<CreditsCtx | null>(null);
 
@@ -20,6 +21,8 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
   const [credits, setCredits] = useState<number | null>(null);
   const [resetAt, setResetAt] = useState<string | null>(null);
   const [outOpen, setOutOpen] = useState(false);
+  const [needed, setNeeded] = useState(1);
+
   const navigate = useNavigate();
 
   // Fast path: read the profile row directly (single cheap query) so the badge
