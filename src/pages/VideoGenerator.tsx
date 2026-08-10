@@ -30,7 +30,7 @@ const LENGTHS = [
 
 const VideoGenerator = () => {
   const { user } = useAuth();
-  const { spend } = useCredits();
+  const { spend, credits } = useCredits();
 
   const [prompt, setPrompt] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
@@ -143,10 +143,9 @@ const VideoGenerator = () => {
       const clipPrompt = n === 0 ? base : `${base}. Continue the same scene seamlessly, part ${n + 1}, matching style, lighting and camera motion.`;
       const url = await renderClip(clipPrompt, preset.clip, n === 0 ? imageUrl : null, label);
       if (!url) {
-        // Generation failed — give the credits back.
-        await refund(preset.cost);
         setLoading(false); setStatusText(""); busy.current = false; return;
       }
+
       done.push(url);
       setClips([...done]);
     }
