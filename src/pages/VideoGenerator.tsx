@@ -91,6 +91,10 @@ const VideoGenerator = () => {
         await sleep(10000);
         continue;
       }
+      if (res.data?.outOfWorkspaceCredits || /not enough credits/i.test(msg)) {
+        toast.error("Video generation is temporarily unavailable — the AI video balance is exhausted. Please try again later.");
+        return null;
+      }
       toast.error(msg || "Could not start generation");
       return null;
     }
