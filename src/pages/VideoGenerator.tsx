@@ -17,12 +17,14 @@ const IDEAS = [
   "A cup of coffee steaming on a wooden table, soft morning light, gentle zoom",
 ];
 
-// Each render is a 6s or 10s clip; longer videos are built from continuous clips.
+// Each render is a 4s, 6s or 10s clip; longer videos are built from continuous clips.
 const LENGTHS = [
-  { label: "6 sec", total: 6, clip: 6, clips: 1 },
-  { label: "10 sec", total: 10, clip: 10, clips: 1 },
-  { label: "20 sec", total: 20, clip: 10, clips: 2 },
+  { label: "4 sec", total: 4, clip: 4, clips: 1, hint: "cheapest" },
+  { label: "6 sec", total: 6, clip: 6, clips: 1, hint: "" },
+  { label: "10 sec", total: 10, clip: 10, clips: 1, hint: "" },
+  { label: "20 sec", total: 20, clip: 10, clips: 2, hint: "" },
 ];
+
 
 const VideoGenerator = () => {
   const { user } = useAuth();
@@ -188,8 +190,9 @@ const VideoGenerator = () => {
                     ))}
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">
-                    20 sec renders as two continuous 10 sec parts that play back to back.
+                    Longer clips cost more workspace AI credits — pick 4 sec if a render fails with a credit error. 20 sec renders as two continuous 10 sec parts.
                   </p>
+
                 </div>
 
                 <div>
