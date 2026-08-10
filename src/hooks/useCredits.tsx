@@ -68,12 +68,15 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
   }, [refresh]);
 
 
-  const spend = useCallback(async () => {
-    const { data, error } = await (supabase as any).functions.invoke("consume-credit");
+  const spend = useCallback(async (amount = 1) => {
+    setNeeded(amount);
+    const { data, error } = await (supabase as any).functions.invoke("consume-credit", {
+      body: { amount },
+    });
     if (error) { setOutOpen(true); return false; }
     const remaining = (data?.remaining as number | undefined) ?? -1;
     if (remaining < 0) {
-      setCredits(0);
+      if (typeof data?.balance === "number") setCredits(data.balance);
       setOutOpen(true);
       return false;
     }
@@ -87,11 +90,15 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
       <Dialog open={outOpen} onOpenChange={setOutOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Out of credits!</DialogTitle>
+            <DialogTitle>Not enough credits!</DialogTitle>
             <DialogDescription>
+              {needed > 1
+                ? `This action needs ${needed} credits and you have ${credits ?? 0}. `
+                : "Out of credits. "}
               Your balance will refresh tomorrow at 00:00 UTC, or upgrade to Pro or Studio for more.
             </DialogDescription>
           </DialogHeader>
+
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setOutOpen(false)}>Wait for reset</Button>
             <Button onClick={() => { setOutOpen(false); navigate("/pricing"); }}
