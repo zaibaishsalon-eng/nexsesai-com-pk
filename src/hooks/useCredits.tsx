@@ -22,32 +22,48 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
   const [outOpen, setOutOpen] = useState(false);
   const navigate = useNavigate();
 
-  const refresh = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setCredits(null); return; }
-    // Check for new-day reset via server, then read fresh values.
-    const { data: checked } = await (supabase as any).functions.invoke("check-credits");
-    if (checked && typeof checked.credits === "number") {
-      setCredits(checked.credits);
-      setResetAt(checked.resetAt ?? null);
-      return;
+  // Fast path: read the profile row directly (single cheap query) so the badge
+  // paints immediately. The daily-reset check runs in the background and only
+  // patches state if it actually changed something — it never blocks the UI.
+  const refresh = useCallback(async (userId?: string) => {
+    let uid = userId;
+    if (!uid) {
+      const { data: { session } } = await supabase.auth.getSession(); // local, no network
+      uid = session?.user?.id;
     }
-    const { data } = await (supabase as any)
+    if (!uid) { setCredits(null); setResetAt(null); return; }
+
+    (supabase as any)
       .from("profiles")
       .select("credits, credits_reset_at")
-      .eq("id", user.id)
-      .maybeSingle();
-    if (data) {
-      setCredits((data as any).credits ?? 0);
-      setResetAt((data as any).credits_reset_at ?? null);
-    }
+      .eq("id", uid)
+      .maybeSingle()
+      .then(({ data }: any) => {
+        if (data) {
+          setCredits(data.credits ?? 0);
+          setResetAt(data.credits_reset_at ?? null);
+        }
+      });
+
+    // Background reset reconciliation — deliberately not awaited.
+    (supabase as any).functions.invoke("check-credits").then(({ data: checked }: any) => {
+      if (checked && typeof checked.credits === "number") {
+        setCredits(checked.credits);
+        if (checked.resetAt) setResetAt(checked.resetAt);
+      }
+    }).catch(() => {});
   }, []);
 
   useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Session comes from the event — avoids an extra round-trip per auth change.
+      if (session?.user) refresh(session.user.id);
+      else { setCredits(null); setResetAt(null); }
+    });
     refresh();
-    const { data: sub } = supabase.auth.onAuthStateChange(() => refresh());
     return () => sub.subscription.unsubscribe();
   }, [refresh]);
+
 
   const spend = useCallback(async () => {
     const { data, error } = await (supabase as any).functions.invoke("consume-credit");
