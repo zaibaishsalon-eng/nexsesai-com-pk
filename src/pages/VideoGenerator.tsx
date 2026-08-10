@@ -195,13 +195,15 @@ const VideoGenerator = () => {
                         className={`px-3 py-1.5 text-sm rounded-full border transition-colors ${
                           idx === lengthIdx ? "border-primary text-primary bg-primary/10" : "border-border text-muted-foreground hover:text-foreground"
                         }`}>
-                        {l.label}
+                        {l.label} · {l.cost} {l.cost === 1 ? "credit" : "credits"}
                       </button>
                     ))}
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">
-                    Longer clips cost more workspace AI credits — pick 4 sec if a render fails with a credit error. 20 sec renders as two continuous 10 sec parts.
+                    Credits are deducted when you start a render — 6 sec = 1, 10 sec = 2, 20 sec = 3.
+                    {credits !== null && ` You have ${credits}.`} 20 sec renders as two continuous 10 sec parts.
                   </p>
+
 
                 </div>
 
