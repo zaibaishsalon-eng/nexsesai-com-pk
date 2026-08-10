@@ -190,8 +190,9 @@ const VideoGenerator = () => {
                     ))}
                   </div>
                   <p className="text-xs text-muted-foreground mt-2">
-                    20 sec renders as two continuous 10 sec parts that play back to back.
+                    Longer clips cost more workspace AI credits — pick 4 sec if a render fails with a credit error. 20 sec renders as two continuous 10 sec parts.
                   </p>
+
                 </div>
 
                 <div>
