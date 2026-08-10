@@ -14,6 +14,22 @@ const json = (body: unknown, status = 200) =>
 
 // hailuo-02 supports prompt + optional first_frame_image + duration (6 or 10 seconds)
 const MODEL = "minimax/hailuo-02";
+const GATEWAY = "https://ai.gateway.lovable.dev/v1";
+
+// Fetch an image and convert it to a base64 data URL for image-to-video
+async function toDataUrl(url: string): Promise<string | undefined> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return undefined;
+    const type = res.headers.get("content-type") ?? "image/jpeg";
+    const buf = new Uint8Array(await res.arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < buf.length; i++) binary += String.fromCharCode(buf[i]);
+    return `data:${type};base64,${btoa(binary)}`;
+  } catch {
+    return undefined;
+  }
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -41,9 +57,11 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     const token = secretRow?.replicate_api_token;
-    if (!token) {
+    const lovableKey = Deno.env.get("LOVABLE_API_KEY");
+    const useGateway = !token;
+    if (!token && !lovableKey) {
       return json({
-        error: "No Replicate API token found. Add one in Settings to generate videos.",
+        error: "Video generation is not configured. Add a Replicate API token in Settings.",
         needsToken: true,
       }, 400);
     }
@@ -54,6 +72,43 @@ Deno.serve(async (req) => {
     if (action === "status") {
       const id = body?.predictionId;
       if (!id || typeof id !== "string" || id.length > 100) return json({ error: "Invalid predictionId" }, 400);
+
+      if (id.startsWith("video_")) {
+        const jobRes = await fetch(`${GATEWAY}/videos/${id}`, {
+          headers: { Authorization: `Bearer ${lovableKey}` },
+        });
+        if (!jobRes.ok) return json({ error: "Could not check video status" }, 502);
+        const job = await jobRes.json();
+        const status = job.status === "completed" ? "succeeded" : job.status === "failed" ? "failed" : "processing";
+        let videoUrl: string | null = null;
+
+        if (job.status === "completed") {
+          const path = `${user.id}/videos/${id}.mp4`;
+          const mp4Res = await fetch(`${GATEWAY}/videos/${id}/content`, {
+            headers: { Authorization: `Bearer ${lovableKey}` },
+          });
+          if (mp4Res.ok) {
+            const bytes = new Uint8Array(await mp4Res.arrayBuffer());
+            await admin.storage.from("user-images").upload(path, bytes, {
+              contentType: "video/mp4",
+              upsert: true,
+            });
+          }
+          const { data: signed } = await admin.storage.from("user-images").createSignedUrl(path, 60 * 60 * 24);
+          videoUrl = signed?.signedUrl ?? null;
+        }
+
+        await admin.from("generated_videos")
+          .update({
+            status,
+            video_url: videoUrl,
+            error: job.error?.message ? String(job.error.message).slice(0, 500) : null,
+          })
+          .eq("prediction_id", id)
+          .eq("user_id", user.id);
+
+        return json({ status, video_url: videoUrl, error: job.error?.message ?? null });
+      }
 
       const res = await fetch(`https://api.replicate.com/v1/predictions/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -81,6 +136,34 @@ Deno.serve(async (req) => {
     if (imageUrl && imageUrl.length > 2000) return json({ error: "Invalid imageUrl" }, 400);
 
     const duration = body?.duration === 6 ? 6 : 10; // seconds per clip (model limit)
+
+    if (useGateway) {
+      const createRes = await fetch(`${GATEWAY}/videos`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${lovableKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "google/veo-3.1-lite",
+          prompt,
+          seconds: duration === 6 ? "6" : "8",
+          size: "1280x720",
+          ...(imageUrl ? { input_reference: await toDataUrl(imageUrl) } : {}),
+        }),
+      });
+      if (!createRes.ok) {
+        const err = await createRes.json().catch(() => null);
+        return json({ error: err?.message ?? "Video generation failed to start." }, createRes.status === 429 ? 429 : 502);
+      }
+      const job = await createRes.json();
+      await admin.from("generated_videos").insert({
+        user_id: user.id,
+        prompt,
+        status: "processing",
+        prediction_id: job.id,
+        model: "google/veo-3.1-lite",
+      });
+      return json({ predictionId: job.id, status: "processing" });
+    }
+
     const input: Record<string, unknown> = { prompt, prompt_optimizer: true, duration, resolution: "768p" };
     if (imageUrl) input.first_frame_image = imageUrl;
 
