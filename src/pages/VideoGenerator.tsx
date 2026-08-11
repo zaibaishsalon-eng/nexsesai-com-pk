@@ -191,21 +191,11 @@ const VideoGenerator = () => {
             <p className="text-muted-foreground">Turn text — or a single photo — into cinematic AI video, up to 20 seconds.</p>
           </div>
 
-          {ownKey !== null && (
-            <div className={`rounded-xl border px-4 py-3 text-sm flex flex-wrap items-center gap-x-2 gap-y-1 ${
-              ownKey ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-amber-500/30 bg-amber-500/10 text-amber-300"
-            }`}>
-              <Key className="w-4 h-4" />
-              {ownKey ? (
-                <span>Video provider: <strong>your own Replicate API key</strong> — renders are billed to your Replicate account, not the shared Nexses balance.</span>
-              ) : (
-                <span>
-                  Video provider: <strong>shared Nexses AI balance</strong> (limited daily quota — this is why renders can fail with “not enough credits”).
-                  Add your own Replicate API key in <Link to="/settings" className="underline font-semibold">Settings</Link> for unlimited renders.
-                </span>
-              )}
-            </div>
-          )}
+          <div className="rounded-xl border border-primary/30 bg-primary/10 text-primary px-4 py-3 text-sm flex flex-wrap items-center gap-x-2 gap-y-1">
+            <Key className="w-4 h-4" />
+            <span>Video provider: <strong>Hugging Face Inference API</strong> (free, open-source text-to-video models).</span>
+          </div>
+
 
           <div className="glass rounded-2xl p-6 space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
