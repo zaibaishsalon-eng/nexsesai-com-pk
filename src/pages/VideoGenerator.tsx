@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useCredits } from "@/hooks/useCredits";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
+
 import { Upload, X, Download, Loader2, Video as VideoIcon, Sparkles, Key } from "lucide-react";
 
 const MAX_BYTES = 20 * 1024 * 1024;
