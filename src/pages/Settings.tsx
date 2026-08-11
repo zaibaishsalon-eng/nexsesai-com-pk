@@ -108,7 +108,9 @@ const Settings = () => {
             </div>
             <div className="space-y-2">
               <Label>Display name</Label>
+              <Input value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="bg-secondary/50" placeholder="Your name" />
             </div>
+
           </div>
 
 
