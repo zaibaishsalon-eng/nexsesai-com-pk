@@ -206,6 +206,9 @@ const VideoGenerator = () => {
           )}
 
           <div className="glass rounded-2xl p-6 space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+
 
                 <div>
                   <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Describe your video</p>
