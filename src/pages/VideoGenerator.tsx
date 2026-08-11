@@ -41,10 +41,19 @@ const VideoGenerator = () => {
   const [lengthIdx, setLengthIdx] = useState(1);
   const [clips, setClips] = useState<string[]>([]);
   const [playing, setPlaying] = useState(0);
+  const [ownKey, setOwnKey] = useState<boolean | null>(null);
   const cancelled = useRef(false);
   const busy = useRef(false);
 
   useEffect(() => () => { cancelled.current = true; }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase.functions.invoke("get-replicate-token-status").then(({ data }) => {
+      setOwnKey(!!data?.hasToken);
+    }).catch(() => setOwnKey(false));
+  }, [user]);
+
 
   const callFn = async (payload: Record<string, unknown>) => {
     try {
