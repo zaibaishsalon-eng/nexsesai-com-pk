@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
 
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data } = await admin.from("user_secrets").select("replicate_api_token").eq("user_id", user.id).maybeSingle();
-    const token = data?.replicate_api_token as string | undefined;
+    const token = (data?.replicate_api_token as string | undefined) || Deno.env.get("REPLICATE_API_TOKEN");
     return new Response(JSON.stringify({ hasToken: !!token, mask: token ? mask(token) : null }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e) {
     console.error("get-replicate-token-status error:", e);
