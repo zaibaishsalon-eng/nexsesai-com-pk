@@ -47,17 +47,30 @@ const VideoGenerator = () => {
   useEffect(() => () => { cancelled.current = true; }, []);
 
   const callFn = async (payload: Record<string, unknown>) => {
-    const { data: { session } } = await supabase.auth.getSession();
-    const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-video`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-        Authorization: `Bearer ${session?.access_token}`,
-      },
-      body: JSON.stringify(payload),
-    });
-    return { ok: resp.ok, data: await resp.json() };
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) return { ok: false, data: { error: "Please sign in again." } };
+
+      const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-video`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      const text = await resp.text();
+      let data: Record<string, unknown> = {};
+      try {
+        data = text ? JSON.parse(text) as Record<string, unknown> : {};
+      } catch {
+        data = { error: "The video service returned an invalid response." };
+      }
+      return { ok: resp.ok && !data.error, data };
+    } catch {
+      return { ok: false, data: { error: "Could not reach the video service. Please try again." } };
+    }
   };
 
   const pickFile = async (f: File) => {
@@ -95,8 +108,8 @@ const VideoGenerator = () => {
         await sleep(10000);
         continue;
       }
-      if (res.data?.outOfWorkspaceCredits || /not enough credits/i.test(msg)) {
-        toast.error("The AI video balance is exhausted — try the shortest 4s length, or add workspace credits. Your credits were not charged.");
+      if (res.data?.outOfWorkspaceCredits || res.data?.errorCode === 402 || /not enough credits/i.test(msg)) {
+        toast.error("The workspace AI balance cannot cover this render. Try again later or add a Replicate token in Settings. Your Nexses credits will be refunded.");
         return null;
       }
       toast.error(msg || "Could not start generation");
