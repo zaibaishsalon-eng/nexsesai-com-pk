@@ -87,8 +87,16 @@ export const CreditsProvider = ({ children }: { children: ReactNode }) => {
     return true;
   }, []);
 
+  const refund = useCallback(async (amount = 1) => {
+    const { data } = await (supabase as any).functions.invoke("consume-credit", {
+      body: { amount: -Math.abs(amount) },
+    });
+    if (typeof data?.remaining === "number") setCredits(data.remaining);
+  }, []);
+
   return (
-    <Ctx.Provider value={{ credits, resetAt, refresh, spend }}>
+    <Ctx.Provider value={{ credits, resetAt, refresh, spend, refund }}>
+
       {children}
       <Dialog open={outOpen} onOpenChange={setOutOpen}>
         <DialogContent>
