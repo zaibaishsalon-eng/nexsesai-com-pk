@@ -105,20 +105,22 @@ const VideoGenerator = () => {
     firstFrame: string | null,
     label: string,
   ): Promise<string | null> => {
-    // The provider allows only one video job at a time — wait it out instead of failing.
+    // Hugging Face returns the finished clip in one request; the gateway path is async.
     let started: { ok: boolean; data: any } | null = null;
     for (let attempt = 0; attempt < 30; attempt++) {
       if (cancelled.current) return null;
+      setStatusText(`${label} — rendering…`);
       const res = await callFn({ prompt: clipPrompt, imageUrl: firstFrame, duration });
+      if (res.ok && res.data?.video_url) return res.data.video_url as string;
       if (res.ok && res.data?.predictionId) { started = res; break; }
       const msg = String(res.data?.error ?? "");
-      if (/already has .* videos generating|rate limit/i.test(msg)) {
+      if (res.data?.retryable || /already has .* videos generating|rate limit/i.test(msg)) {
         setStatusText("Waiting for a free video slot…");
         await sleep(10000);
         continue;
       }
       if (res.data?.outOfWorkspaceCredits || res.data?.errorCode === 402 || /not enough credits/i.test(msg)) {
-        toast.error("The workspace AI balance cannot cover this render. Try again later or add a Replicate token in Settings. Your Nexses credits will be refunded.");
+        toast.error("The shared AI balance cannot cover this render. Your Nexses credits will be refunded.");
         return null;
       }
       toast.error(msg || "Could not start generation");
