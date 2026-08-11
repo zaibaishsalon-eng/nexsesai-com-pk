@@ -56,7 +56,9 @@ Deno.serve(async (req) => {
       .eq("user_id", user.id)
       .maybeSingle();
 
-    const token = secretRow?.replicate_api_token;
+    // Prefer the user's own token, then the project-level Replicate token,
+    // and only fall back to the shared Lovable AI gateway balance.
+    const token = secretRow?.replicate_api_token || Deno.env.get("REPLICATE_API_TOKEN");
     const lovableKey = Deno.env.get("LOVABLE_API_KEY");
     const useGateway = !token;
     if (!token && !lovableKey) {
