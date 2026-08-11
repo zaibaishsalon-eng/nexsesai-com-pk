@@ -31,12 +31,27 @@ Deno.serve(async (req) => {
     );
 
     // How many credits to spend (1 by default, max 10 per call).
+    // Negative amounts refund credits (used when a paid action fails before delivering).
     let amount = 1;
     try {
       const body = await req.json();
       const n = Number(body?.amount);
-      if (Number.isInteger(n) && n >= 1 && n <= 10) amount = n;
+      if (Number.isInteger(n) && n !== 0 && n >= -10 && n <= 10) amount = n;
     } catch (_) { /* no body = spend 1 */ }
+
+    if (amount < 0) {
+      const { data: cur } = await admin
+        .from('profiles').select('credits').eq('id', userId).maybeSingle();
+      const c = (cur?.credits as number | undefined) ?? 0;
+      const next = Math.min(15, c - amount);
+      const { data: after } = await admin
+        .from('profiles').update({ credits: next })
+        .eq('id', userId).select('credits').maybeSingle();
+      return new Response(JSON.stringify({ remaining: after?.credits ?? next }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
 
     // Optimistic decrement with retry to avoid races.
     for (let attempt = 0; attempt < 3; attempt++) {

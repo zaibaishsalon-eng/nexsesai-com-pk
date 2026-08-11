@@ -30,7 +30,7 @@ const LENGTHS = [
 
 const VideoGenerator = () => {
   const { user } = useAuth();
-  const { spend, credits } = useCredits();
+  const { spend, credits, refund } = useCredits();
 
   const [prompt, setPrompt] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
@@ -96,7 +96,7 @@ const VideoGenerator = () => {
         continue;
       }
       if (res.data?.outOfWorkspaceCredits || /not enough credits/i.test(msg)) {
-        toast.error("Video generation is temporarily unavailable — the AI video balance is exhausted. Please try again later.");
+        toast.error("The AI video balance is exhausted — try the shortest 4s length, or add workspace credits. Your credits were not charged.");
         return null;
       }
       toast.error(msg || "Could not start generation");
@@ -143,6 +143,8 @@ const VideoGenerator = () => {
       const clipPrompt = n === 0 ? base : `${base}. Continue the same scene seamlessly, part ${n + 1}, matching style, lighting and camera motion.`;
       const url = await renderClip(clipPrompt, preset.clip, n === 0 ? imageUrl : null, label);
       if (!url) {
+        // Nothing was delivered — give the charged credits back.
+        await refund(preset.cost);
         setLoading(false); setStatusText(""); busy.current = false; return;
       }
 
