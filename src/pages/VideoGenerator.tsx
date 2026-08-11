@@ -324,8 +324,9 @@ const VideoGenerator = () => {
             </Button>
 
             <p className="text-xs text-muted-foreground">
-              Videos render on Replicate using your own API token — add it in{" "}
-              <Link to="/settings" className="text-primary underline">Settings</Link>. Each clip usually takes 1–3 minutes.
+              With a Replicate API token (Settings → Replicate API) videos render on your own account with no shared quota; without one they use the limited shared Nexses AI balance.{" "}
+              <Link to="/settings" className="text-primary underline">Configure provider</Link>. Each clip usually takes 1–3 minutes.
+
             </p>
           </div>
         </div>
