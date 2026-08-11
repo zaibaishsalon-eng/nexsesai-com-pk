@@ -12,7 +12,10 @@ interface CreditsCtx {
   refresh: () => Promise<void>;
   /** Attempts to spend `amount` credits (default 1). Returns true if action may proceed. Shows out-of-credits dialog otherwise. */
   spend: (amount?: number) => Promise<boolean>;
+  /** Gives back `amount` credits when a paid action failed before delivering. */
+  refund: (amount?: number) => Promise<void>;
 }
+
 
 
 const Ctx = createContext<CreditsCtx | null>(null);
