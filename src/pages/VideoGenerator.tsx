@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useCredits } from "@/hooks/useCredits";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
+
 import { Upload, X, Download, Loader2, Video as VideoIcon, Sparkles, Key } from "lucide-react";
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -41,18 +41,11 @@ const VideoGenerator = () => {
   const [lengthIdx, setLengthIdx] = useState(1);
   const [clips, setClips] = useState<string[]>([]);
   const [playing, setPlaying] = useState(0);
-  const [ownKey, setOwnKey] = useState<boolean | null>(null);
   const cancelled = useRef(false);
   const busy = useRef(false);
 
   useEffect(() => () => { cancelled.current = true; }, []);
 
-  useEffect(() => {
-    if (!user) return;
-    supabase.functions.invoke("get-replicate-token-status").then(({ data }) => {
-      setOwnKey(!!data?.hasToken);
-    }).catch(() => setOwnKey(false));
-  }, [user]);
 
 
   const callFn = async (payload: Record<string, unknown>) => {
@@ -105,20 +98,22 @@ const VideoGenerator = () => {
     firstFrame: string | null,
     label: string,
   ): Promise<string | null> => {
-    // The provider allows only one video job at a time — wait it out instead of failing.
+    // Hugging Face returns the finished clip in one request; the gateway path is async.
     let started: { ok: boolean; data: any } | null = null;
     for (let attempt = 0; attempt < 30; attempt++) {
       if (cancelled.current) return null;
+      setStatusText(`${label} — rendering…`);
       const res = await callFn({ prompt: clipPrompt, imageUrl: firstFrame, duration });
+      if (res.ok && res.data?.video_url) return res.data.video_url as string;
       if (res.ok && res.data?.predictionId) { started = res; break; }
       const msg = String(res.data?.error ?? "");
-      if (/already has .* videos generating|rate limit/i.test(msg)) {
+      if (res.data?.retryable || /already has .* videos generating|rate limit/i.test(msg)) {
         setStatusText("Waiting for a free video slot…");
         await sleep(10000);
         continue;
       }
       if (res.data?.outOfWorkspaceCredits || res.data?.errorCode === 402 || /not enough credits/i.test(msg)) {
-        toast.error("The workspace AI balance cannot cover this render. Try again later or add a Replicate token in Settings. Your Nexses credits will be refunded.");
+        toast.error("The shared AI balance cannot cover this render. Your Nexses credits will be refunded.");
         return null;
       }
       toast.error(msg || "Could not start generation");
@@ -189,21 +184,11 @@ const VideoGenerator = () => {
             <p className="text-muted-foreground">Turn text — or a single photo — into cinematic AI video, up to 20 seconds.</p>
           </div>
 
-          {ownKey !== null && (
-            <div className={`rounded-xl border px-4 py-3 text-sm flex flex-wrap items-center gap-x-2 gap-y-1 ${
-              ownKey ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-amber-500/30 bg-amber-500/10 text-amber-300"
-            }`}>
-              <Key className="w-4 h-4" />
-              {ownKey ? (
-                <span>Video provider: <strong>your own Replicate API key</strong> — renders are billed to your Replicate account, not the shared Nexses balance.</span>
-              ) : (
-                <span>
-                  Video provider: <strong>shared Nexses AI balance</strong> (limited daily quota — this is why renders can fail with “not enough credits”).
-                  Add your own Replicate API key in <Link to="/settings" className="underline font-semibold">Settings</Link> for unlimited renders.
-                </span>
-              )}
-            </div>
-          )}
+          <div className="rounded-xl border border-primary/30 bg-primary/10 text-primary px-4 py-3 text-sm flex flex-wrap items-center gap-x-2 gap-y-1">
+            <Key className="w-4 h-4" />
+            <span>Video provider: <strong>Hugging Face Inference API</strong> (free, open-source text-to-video models).</span>
+          </div>
+
 
           <div className="glass rounded-2xl p-6 space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
@@ -324,9 +309,8 @@ const VideoGenerator = () => {
             </Button>
 
             <p className="text-xs text-muted-foreground">
-              With a Replicate API token (Settings → Replicate API) videos render on your own account with no shared quota; without one they use the limited shared Nexses AI balance.{" "}
-              <Link to="/settings" className="text-primary underline">Configure provider</Link>. Each clip usually takes 1–3 minutes.
-
+              Renders run on free open-source video models via the Hugging Face Inference API. Free-tier models are short and can be
+              queued during busy periods — a clip usually takes 1–3 minutes.
             </p>
           </div>
         </div>
