@@ -90,7 +90,7 @@ const Chat = () => {
     setUploading(true);
     try {
       for (const f of arr) {
-        if (f.size < 1024 * 1024) { toast.error(`${f.name}: minimum 1 MB`); continue; }
+        if (f.size < 1024) { toast.error(`${f.name}: minimum 1 KB`); continue; }
         if (f.size > MAX_MB * 1024 * 1024) { toast.error(`${f.name}: max ${MAX_MB} MB`); continue; }
         const ext = f.name.split(".").pop() || "bin";
         const path = `${user.id}/chat/${crypto.randomUUID()}.${ext}`;
@@ -220,7 +220,7 @@ const Chat = () => {
         <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 md:px-8 py-6 relative">
           {dragOver && (
             <div className="absolute inset-3 z-20 rounded-2xl border-2 border-dashed border-primary bg-primary/10 flex items-center justify-center pointer-events-none">
-              <p className="text-primary font-semibold">Drop files to attach (1 MB – {MAX_MB} MB)</p>
+              <p className="text-primary font-semibold">Drop files to attach (1 KB – {MAX_MB} MB)</p>
             </div>
           )}
           <div className="max-w-3xl mx-auto space-y-6">
@@ -302,7 +302,7 @@ const Chat = () => {
               <input ref={fileRef} type="file" multiple className="hidden"
                 onChange={(e) => e.target.files && uploadFiles(e.target.files)} />
               <Button onClick={() => fileRef.current?.click()} disabled={uploading}
-                size="icon" variant="ghost" className="shrink-0" title="Attach (1–50 MB)">
+                size="icon" variant="ghost" className="shrink-0" title="Attach (1 KB–50 MB)">
                 {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Paperclip className="w-4 h-4" />}
               </Button>
               <Button onClick={() => setDeepSearch((v) => !v)} size="sm" variant={deepSearch ? "default" : "ghost"}
@@ -325,7 +325,7 @@ const Chat = () => {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground text-center">
-              {deepSearch ? "Deep Search ON · stronger reasoning" : "Drop files anywhere or use the clip icon · 1–50 MB"}
+              {deepSearch ? "Deep Search ON · stronger reasoning" : "Drop files anywhere or use the clip icon · 1 KB–50 MB"}
             </p>
           </div>
         </div>

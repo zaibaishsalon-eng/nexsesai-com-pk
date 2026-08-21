@@ -193,7 +193,7 @@ const Images = () => {
                 <Upload className="w-8 h-8 text-primary" />
               )}
               <p className="font-medium">{uploading ? "Importing…" : "Drag & drop images here"}</p>
-              <p className="text-sm text-muted-foreground">or click to browse · PNG, JPG, WEBP up to 10MB</p>
+              <p className="text-sm text-muted-foreground">or click to browse · PNG, JPG, WEBP up to 50MB</p>
             </div>
           </label>
 
@@ -235,7 +235,7 @@ const Images = () => {
                   <div className="flex flex-col items-center gap-2">
                     <Upload className="w-7 h-7 text-primary" />
                     <p className="text-sm font-medium">Drop your photo here</p>
-                    <p className="text-xs text-muted-foreground">or click · max 10MB</p>
+                    <p className="text-xs text-muted-foreground">or click · max 50MB</p>
                   </div>
                 )}
               </label>
