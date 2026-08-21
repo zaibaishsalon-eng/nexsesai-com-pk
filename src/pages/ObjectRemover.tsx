@@ -175,7 +175,7 @@ const ObjectRemover = () => {
         body: JSON.stringify({ sourceUrl, prompt: instruction }),
       });
       const json = await resp.json();
-      if (!resp.ok) { await refund(); toast.error(json.error || "Failed"); return; }
+      if (!resp.ok || json?.error) { await refund(); toast.error(json.error || "Failed"); return; }
       setResult(json.image_url);
       await supabase.from("generated_images").insert({
         user_id: user.id,

@@ -60,7 +60,7 @@ const EnhancePhoto = () => {
         }),
       });
       const data = await resp.json();
-      if (!resp.ok) {
+      if (!resp.ok || data?.error) {
         await refund();
         charged = false;
         toast.error(data.error || "Photo enhancement failed");

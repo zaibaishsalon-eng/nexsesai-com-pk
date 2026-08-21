@@ -80,13 +80,14 @@ Deno.serve(async (req) => {
                   status === 402 ? "Image editing is temporarily unavailable because the shared AI balance cannot cover this request. Your Nexses credit will be refunded. Please try again after the daily AI balance resets or ask the app owner to add AI credits." :
                   status === 403 ? (upstream || "AI image editing is currently blocked for this workspace.") :
                   "Image transform failed. Try another photo.";
+      const clientStatus = status === 402 || status === 403 ? 200 : status;
       return new Response(JSON.stringify({
         error: msg,
         errorCode: status,
         retryable: status === 429 || status >= 500,
         requires: status === 402 ? "top_up" : status === 403 ? "admin_action" : undefined,
       }), {
-        status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: clientStatus, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 

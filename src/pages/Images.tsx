@@ -24,7 +24,7 @@ interface Img { id: string; prompt: string; style: string | null; image_url: str
 
 const Images = () => {
   const { user } = useAuth();
-  const { spend } = useCredits();
+  const { spend, refund } = useCredits();
   const [prompt, setPrompt] = useState("");
   const [style, setStyle] = useState("default");
   const [loading, setLoading] = useState(false);
@@ -112,6 +112,7 @@ const Images = () => {
     if (!p) { toast.error("Describe the transformation"); return; }
     if (p.length > 1000) { toast.error("Prompt too long"); return; }
     if (!(await spend())) return;
+    let charged = true;
     setTfLoading(true);
     try {
       const ext = tfFile.name.split(".").pop() || "png";
@@ -132,6 +133,10 @@ const Images = () => {
       toast.success("Photo transformed!");
       load();
     } catch (e: any) {
+      if (charged) {
+        await refund();
+        charged = false;
+      }
       toast.error(e.message || "Transform failed");
     } finally {
       setTfLoading(false);
