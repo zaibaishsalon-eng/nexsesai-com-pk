@@ -77,10 +77,15 @@ Deno.serve(async (req) => {
       } catch { /* ignore */ }
       console.error("AI gateway error", status, upstream);
       const msg = status === 429 ? "Rate limit reached. Try again in a moment." :
-                  status === 402 ? (upstream || "The shared Nexses AI balance is out of credits. The owner needs to top up AI credits — your Nexses credit was refunded.") :
+                  status === 402 ? "Image editing is temporarily unavailable because the shared AI balance cannot cover this request. Your Nexses credit will be refunded. Please try again after the daily AI balance resets or ask the app owner to add AI credits." :
                   status === 403 ? (upstream || "AI image editing is currently blocked for this workspace.") :
                   "Image transform failed. Try another photo.";
-      return new Response(JSON.stringify({ error: msg }), {
+      return new Response(JSON.stringify({
+        error: msg,
+        errorCode: status,
+        retryable: status === 429 || status >= 500,
+        requires: status === 402 ? "top_up" : status === 403 ? "admin_action" : undefined,
+      }), {
         status, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

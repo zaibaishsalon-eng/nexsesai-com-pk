@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,6 +19,7 @@ const EnhancePhoto = () => {
   const [dragOver, setDragOver] = useState(false);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<string | null>(null);
+  const requestInFlight = useRef(false);
 
   const pickFile = async (f: File) => {
     if (!user) return;
@@ -37,11 +38,15 @@ const EnhancePhoto = () => {
   };
 
   const enhance = async () => {
-    if (!sourceUrl || !user) return;
-    if (!(await spend())) return;
-    setLoading(true);
+    if (!sourceUrl || !user || requestInFlight.current) return;
+    requestInFlight.current = true;
+    let charged = false;
     try {
+      charged = await spend();
+      if (!charged) return;
+      setLoading(true);
       const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) throw new Error("Your session expired. Please sign in again.");
       const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/edit-image`, {
         method: "POST",
         headers: {
@@ -55,13 +60,24 @@ const EnhancePhoto = () => {
         }),
       });
       const data = await resp.json();
-      if (!resp.ok) { await refund(); toast.error(data.error || "Failed"); return; }
+      if (!resp.ok) {
+        await refund();
+        charged = false;
+        toast.error(data.error || "Photo enhancement failed");
+        return;
+      }
       setResult(data.image_url);
       await supabase.from("generated_images").insert({
         user_id: user.id, image_url: data.image_url, prompt: "Enhance blurry photo", style: "enhance-photo",
       });
       toast.success("Photo enhanced");
-    } catch { toast.error("Network error"); } finally { setLoading(false); }
+    } catch (error) {
+      if (charged) await refund();
+      toast.error(error instanceof Error ? error.message : "Network error");
+    } finally {
+      requestInFlight.current = false;
+      setLoading(false);
+    }
   };
 
   const clear = () => { setFile(null); setPreview(null); setSourceUrl(null); setResult(null); };
