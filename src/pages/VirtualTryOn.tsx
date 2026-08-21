@@ -14,7 +14,7 @@ type Slot = "person" | "clothing";
 
 const VirtualTryOn = () => {
   const { user } = useAuth();
-  const { spend } = useCredits();
+  const { spend, refund } = useCredits();
 
   const [personPreview, setPersonPreview] = useState<string | null>(null);
   const [personUrl, setPersonUrl] = useState<string | null>(null);
@@ -67,7 +67,7 @@ const VirtualTryOn = () => {
         body: JSON.stringify({ personUrl, clothingUrl, notes: notes.trim() }),
       });
       const data = await resp.json();
-      if (!resp.ok) { toast.error(data.error || "Failed"); return; }
+      if (!resp.ok) { await refund(); toast.error(data.error || "Failed"); return; }
       setResult(data.image_url);
       await supabase.from("generated_images").insert({
         user_id: user.id,

@@ -70,8 +70,16 @@ Deno.serve(async (req) => {
 
     if (!response.ok) {
       const status = response.status;
-      const msg = status === 429 ? "Rate limit reached. Try again shortly." :
-                  status === 402 ? "AI credits exhausted." : "Image transform failed.";
+      let upstream = "";
+      try {
+        const body = await response.json();
+        upstream = typeof body?.error === "string" ? body.error : body?.error?.message ?? body?.message ?? "";
+      } catch { /* ignore */ }
+      console.error("AI gateway error", status, upstream);
+      const msg = status === 429 ? "Rate limit reached. Try again in a moment." :
+                  status === 402 ? (upstream || "The shared Nexses AI balance is out of credits. The owner needs to top up AI credits — your Nexses credit was refunded.") :
+                  status === 403 ? (upstream || "AI image editing is currently blocked for this workspace.") :
+                  "Image transform failed. Try another photo.";
       return new Response(JSON.stringify({ error: msg }), {
         status, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });

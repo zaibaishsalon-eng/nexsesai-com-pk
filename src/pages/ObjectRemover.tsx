@@ -15,7 +15,7 @@ const MASK_COLOR = "rgba(255, 0, 255, 0.55)"; // bright magenta overlay
 
 const ObjectRemover = () => {
   const { user } = useAuth();
-  const { spend } = useCredits();
+  const { spend, refund } = useCredits();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [prompt, setPrompt] = useState("");
@@ -175,7 +175,7 @@ const ObjectRemover = () => {
         body: JSON.stringify({ sourceUrl, prompt: instruction }),
       });
       const json = await resp.json();
-      if (!resp.ok) { toast.error(json.error || "Failed"); return; }
+      if (!resp.ok) { await refund(); toast.error(json.error || "Failed"); return; }
       setResult(json.image_url);
       await supabase.from("generated_images").insert({
         user_id: user.id,
