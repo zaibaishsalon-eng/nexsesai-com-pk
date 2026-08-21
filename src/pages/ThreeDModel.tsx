@@ -7,8 +7,8 @@ import { toast } from "sonner";
 import { useCredits } from "@/hooks/useCredits";
 import { Upload, Box, X, Download, Loader2 } from "lucide-react";
 
-const MIN_BYTES = 256 * 1024;            // 256 KB
-const MAX_BYTES = 50 * 1024 * 1024;      // 50 MB
+const MIN_BYTES = 1 * 1024;                  // 1 KB
+const MAX_BYTES = 50 * 1024 * 1024;        // 50 MB
 
 const ThreeDModel = () => {
   const { user } = useAuth();
@@ -23,7 +23,7 @@ const ThreeDModel = () => {
   const pickFile = async (f: File) => {
     if (!user) return;
     if (!f.type.startsWith("image/")) { toast.error("Please choose an image"); return; }
-    if (f.size < MIN_BYTES) { toast.error("Image must be at least 256 KB"); return; }
+    if (f.size < MIN_BYTES) { toast.error("Image must be at least 1 KB"); return; }
     if (f.size > MAX_BYTES) { toast.error("Image must be 50 MB or smaller"); return; }
 
     setFile(f);

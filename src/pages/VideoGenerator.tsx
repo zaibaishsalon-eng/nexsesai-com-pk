@@ -9,7 +9,7 @@ import { toast } from "sonner";
 
 import { Upload, X, Download, Loader2, Video as VideoIcon, Sparkles, Key } from "lucide-react";
 
-const MAX_BYTES = 20 * 1024 * 1024;
+const MAX_BYTES = 50 * 1024 * 1024;        // 50 MB
 
 const IDEAS = [
   "A neon-lit city street at night, camera slowly flying forward through the rain",
@@ -78,7 +78,7 @@ const VideoGenerator = () => {
   const pickFile = async (f: File) => {
     if (!user) return;
     if (!f.type.startsWith("image/")) { toast.error("Please choose an image"); return; }
-    if (f.size > MAX_BYTES) { toast.error("Image must be 20 MB or smaller"); return; }
+    if (f.size > MAX_BYTES) { toast.error("Image must be 50 MB or smaller"); return; }
     setPreview(URL.createObjectURL(f));
     setImageUrl(null);
     const ext = f.name.split(".").pop() || "jpg";
@@ -256,7 +256,7 @@ const VideoGenerator = () => {
                         onChange={(e) => { const f = e.target.files?.[0]; if (f) pickFile(f); }} />
                       <Upload className="w-7 h-7 mb-2 text-muted-foreground" />
                       <p className="text-sm font-medium">Drop or click to add a first frame</p>
-                      <p className="text-xs text-muted-foreground mt-1">Up to 20 MB — leave empty for text-to-video</p>
+                      <p className="text-xs text-muted-foreground mt-1">Up to 50 MB — leave empty for text-to-video</p>
                     </label>
                   )}
                 </div>

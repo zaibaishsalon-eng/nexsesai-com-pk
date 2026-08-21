@@ -7,8 +7,8 @@ import { toast } from "sonner";
 import { useCredits } from "@/hooks/useCredits";
 import { Upload, IdCard, X, Download, Loader2 } from "lucide-react";
 
-const MIN_BYTES = 1 * 1024 * 1024;
-const MAX_BYTES = 50 * 1024 * 1024;
+const MIN_BYTES = 1 * 1024;                  // 1 KB
+const MAX_BYTES = 50 * 1024 * 1024;        // 50 MB
 
 const BG_OPTIONS = [
   { label: "White", value: "pure white (#ffffff)" },
@@ -41,7 +41,7 @@ const IdPhotoMaker = () => {
   const pickFile = async (f: File) => {
     if (!user) return;
     if (!f.type.startsWith("image/")) { toast.error("Please choose an image"); return; }
-    if (f.size < MIN_BYTES) { toast.error("Image must be at least 1 MB"); return; }
+    if (f.size < MIN_BYTES) { toast.error("Image must be at least 1 KB"); return; }
     if (f.size > MAX_BYTES) { toast.error("Image must be 50 MB or smaller"); return; }
     setFile(f);
     setPreview(URL.createObjectURL(f));
@@ -88,7 +88,7 @@ const IdPhotoMaker = () => {
         <div className="max-w-5xl mx-auto space-y-6">
           <div className="space-y-1">
             <h1 className="font-display text-3xl md:text-4xl font-bold text-gradient">AI ID Photo Maker</h1>
-            <p className="text-muted-foreground">Create passport, visa and ID photos from a regular selfie (1 MB – 50 MB).</p>
+            <p className="text-muted-foreground">Create passport, visa and ID photos from a regular selfie (1 KB – 50 MB).</p>
           </div>
 
           <div className="glass rounded-2xl p-6 space-y-4">
@@ -105,7 +105,7 @@ const IdPhotoMaker = () => {
                   onChange={(e) => { const f = e.target.files?.[0]; if (f) pickFile(f); }} />
                 <Upload className="w-10 h-10 mx-auto mb-3 text-muted-foreground" />
                 <p className="font-medium">Drop your selfie here or click to import</p>
-                <p className="text-xs text-muted-foreground mt-1">Front-facing photo works best — 1 MB to 50 MB</p>
+                <p className="text-xs text-muted-foreground mt-1">Front-facing photo works best — 1 KB to 50 MB</p>
               </label>
             ) : (
               <div className="grid md:grid-cols-2 gap-4">
