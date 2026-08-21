@@ -12,7 +12,7 @@ const MAX_BYTES = 50 * 1024 * 1024;        // 50 MB
 
 const RestorePhoto = () => {
   const { user } = useAuth();
-  const { spend } = useCredits();
+  const { spend, refund } = useCredits();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [sourceUrl, setSourceUrl] = useState<string | null>(null);
@@ -55,7 +55,7 @@ const RestorePhoto = () => {
         }),
       });
       const data = await resp.json();
-      if (!resp.ok) { toast.error(data.error || "Failed"); return; }
+      if (!resp.ok) { await refund(); toast.error(data.error || "Failed"); return; }
       setResult(data.image_url);
       await supabase.from("generated_images").insert({
         user_id: user.id, image_url: data.image_url, prompt: "Restore old photo", style: "restore-photo",
