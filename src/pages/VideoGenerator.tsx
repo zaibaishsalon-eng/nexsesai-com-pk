@@ -4,19 +4,19 @@ import { Film, Music2 } from "lucide-react";
 
 type TabKey = "hd" | "sound";
 
-const TABS: { key: TabKey; label: string; icon: typeof Film; src: string; sub: string }[] = [
+const TABS: { key: TabKey; label: string; icon: typeof Film; url: string; sub: string }[] = [
   {
     key: "hd",
     label: "HD Video (Wan 2.2)",
     icon: Film,
-    src: "https://upsampler-wan-2-2-14b-text-to-video.hf.space",
+    url: "https://huggingface.co",
     sub: "High-definition text-to-video generation powered by the Wan 2.2 14B model.",
   },
   {
     key: "sound",
     label: "Video with Sound (MiniMax H3)",
     icon: Music2,
-    src: "https://mrfakename-minimax-h3-ultra-fast.hf.space",
+    url: "https://huggingface.co",
     sub: "Generate cinematic video with synchronized audio using the MiniMax H3 Ultra Fast model.",
   },
 ];
