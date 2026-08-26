@@ -59,23 +59,24 @@ const VideoGenerator = () => {
 
           <p className="text-sm text-muted-foreground">{current.sub}</p>
 
-          {/* Responsive iframe */}
-          <div className="glass rounded-2xl p-2">
-            <div className="relative w-full" style={{ aspectRatio: "16 / 9" }}>
-              <iframe
-                key={current.key}
-                src={current.src}
-                title={current.label}
-                className="absolute inset-0 w-full h-full rounded-xl border-0"
-                loading="lazy"
-                allow="autoplay; fullscreen; picture-in-picture"
-              />
-            </div>
+          {/* Generate button */}
+          <div className="glass rounded-2xl p-8 flex flex-col items-center justify-center gap-5" style={{ minHeight: "320px" }}>
+            <p className="text-center text-muted-foreground max-w-md">
+              Generate your video on Hugging Face. Click the button below to open the tool in a new tab.
+            </p>
+            <a
+              href={current.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-primary text-primary-foreground font-semibold text-base shadow-[0_0_24px_-6px_rgba(59,130,246,0.6)] hover:bg-primary/90 transition-all"
+            >
+              <Film className="w-5 h-5" />
+              Generate Video
+            </a>
           </div>
 
           <p className="text-xs text-muted-foreground">
-            The tool above runs directly in your browser via Hugging Face Spaces. If the space is busy or asleep,
-            it may take a moment to wake up. Generation happens on Hugging Face’s free compute.
+            The tool opens on Hugging Face in a new tab. Generation happens on Hugging Face’s free compute.
           </p>
         </div>
       </div>
