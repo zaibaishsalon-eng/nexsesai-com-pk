@@ -59,25 +59,23 @@ const VideoGenerator = () => {
 
           <p className="text-sm text-muted-foreground">{current.sub}</p>
 
-          {/* Generate button */}
-          <div className="glass rounded-2xl p-8 flex flex-col items-center justify-center gap-5" style={{ minHeight: "320px" }}>
-            <p className="text-center text-muted-foreground max-w-md">
-              Generate your video on Hugging Face. Click the button below to open the tool in a new tab.
-            </p>
-            <a
-              href={current.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-primary text-primary-foreground font-semibold text-base shadow-[0_0_24px_-6px_rgba(59,130,246,0.6)] hover:bg-primary/90 transition-all"
-            >
-              <Film className="w-5 h-5" />
-              Generate Video
-            </a>
+          {/* Embedded generator */}
+          <div className="glass rounded-2xl p-2 md:p-3 overflow-hidden">
+            <div className="relative w-full rounded-xl overflow-hidden bg-background/40" style={{ paddingTop: "56.25%" }}>
+              <iframe
+                key={current.key}
+                src={current.url}
+                title={current.label}
+                allow="camera; microphone; clipboard-read; clipboard-write; fullscreen"
+                className="absolute inset-0 w-full h-full border-0"
+              />
+            </div>
           </div>
 
           <p className="text-xs text-muted-foreground">
-            The tool opens on Hugging Face in a new tab. Generation happens on Hugging Face’s free compute.
+            Video generation runs inside this embedded Hugging Face Space on free compute.
           </p>
+
         </div>
       </div>
     </AppShell>
