@@ -16,8 +16,8 @@ const TABS: { key: TabKey; label: string; icon: typeof Film; src: string; sub: s
     key: "sound",
     label: "Video with Sound (MiniMax H3)",
     icon: Music2,
-    src: "https://multimodalart-minimax-h3.hf.space",
-    sub: "Generate cinematic video with synchronized audio using the MiniMax H3 model.",
+    src: "https://mrfakename-minimax-h3-ultra-fast.hf.space",
+    sub: "Generate cinematic video with synchronized audio using the MiniMax H3 Ultra Fast model.",
   },
 ];
 
