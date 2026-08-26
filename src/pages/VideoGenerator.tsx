@@ -9,14 +9,14 @@ const TABS: { key: TabKey; label: string; icon: typeof Film; src: string; sub: s
     key: "hd",
     label: "HD Video (Wan 2.2)",
     icon: Film,
-    src: "https://huggingface.co/spaces/Upsampler/wan-2-2-14b-text-to-video",
+    src: "https://upsampler-wan-2-2-14b-text-to-video.hf.space",
     sub: "High-definition text-to-video generation powered by the Wan 2.2 14B model.",
   },
   {
     key: "sound",
     label: "Video with Sound (MiniMax H3)",
     icon: Music2,
-    src: "https://huggingface.co/spaces/multimodalart/minimax-h3",
+    src: "https://multimodalart-minimax-h3.hf.space",
     sub: "Generate cinematic video with synchronized audio using the MiniMax H3 model.",
   },
 ];
