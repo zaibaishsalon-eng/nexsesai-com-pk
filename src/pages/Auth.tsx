@@ -9,6 +9,7 @@ import { Loader2 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { z } from "zod";
 import { lovable } from "@/integrations/lovable/index";
+import { useSplash } from "@/components/SplashScreen";
 
 const schema = z.object({
   email: z.string().trim().email("Invalid email").max(255),
@@ -17,6 +18,7 @@ const schema = z.object({
 
 const Auth = () => {
   const navigate = useNavigate();
+  const { showSplash } = useSplash();
   const [params] = useSearchParams();
   const [mode, setMode] = useState<"signin" | "signup">(params.get("mode") === "signup" ? "signup" : "signin");
   const [email, setEmail] = useState("");
@@ -51,6 +53,7 @@ const Auth = () => {
           if (/registered|exists/i.test(error.message)) {
             const { error: siErr } = await supabase.auth.signInWithPassword(creds);
             if (siErr) throw siErr;
+            showSplash();
             navigate("/chat", { replace: true });
             return;
           }
@@ -60,12 +63,14 @@ const Auth = () => {
           const { error: siErr } = await supabase.auth.signInWithPassword(creds);
           if (siErr) throw siErr;
         }
+        showSplash();
         navigate("/chat", { replace: true });
         toast.success("Welcome to Nexses!");
         return;
       }
       const { error } = await supabase.auth.signInWithPassword(creds);
       if (error) throw error;
+      showSplash();
       navigate("/chat", { replace: true });
       return;
     } catch (err: any) {
@@ -84,6 +89,7 @@ const Auth = () => {
       });
       if (result.error) throw result.error;
       if (result.redirected) return;
+      showSplash();
       navigate("/chat");
     } catch (err: any) {
       toast.error(err.message || "Google sign-in failed");
