@@ -89,6 +89,7 @@ const Auth = () => {
       });
       if (result.error) throw result.error;
       if (result.redirected) return;
+      showSplash();
       navigate("/chat");
     } catch (err: any) {
       toast.error(err.message || "Google sign-in failed");
