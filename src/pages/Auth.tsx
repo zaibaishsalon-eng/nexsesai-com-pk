@@ -53,6 +53,7 @@ const Auth = () => {
           if (/registered|exists/i.test(error.message)) {
             const { error: siErr } = await supabase.auth.signInWithPassword(creds);
             if (siErr) throw siErr;
+            showSplash();
             navigate("/chat", { replace: true });
             return;
           }
@@ -62,12 +63,14 @@ const Auth = () => {
           const { error: siErr } = await supabase.auth.signInWithPassword(creds);
           if (siErr) throw siErr;
         }
+        showSplash();
         navigate("/chat", { replace: true });
         toast.success("Welcome to Nexses!");
         return;
       }
       const { error } = await supabase.auth.signInWithPassword(creds);
       if (error) throw error;
+      showSplash();
       navigate("/chat", { replace: true });
       return;
     } catch (err: any) {
