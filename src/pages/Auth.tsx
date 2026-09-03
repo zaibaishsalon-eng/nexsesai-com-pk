@@ -18,6 +18,7 @@ const schema = z.object({
 
 const Auth = () => {
   const navigate = useNavigate();
+  const { showSplash } = useSplash();
   const [params] = useSearchParams();
   const [mode, setMode] = useState<"signin" | "signup">(params.get("mode") === "signup" ? "signup" : "signin");
   const [email, setEmail] = useState("");
