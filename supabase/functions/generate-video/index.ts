@@ -1,6 +1,5 @@
-// AI video generation.
-// Primary provider: Hugging Face Inference API (free tier, open-source text-to-video models).
-// Fallback: Lovable AI Gateway (google/veo-3.1-lite) when no Hugging Face token is configured.
+// AI video generation via the Hugging Face Inference API (free open-source models).
+// Models: Wan2.1-Turbo (single clip), LTX-Video-Fast (two sequential 7.5s clips), CogVideoX-5B.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
@@ -14,28 +13,25 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-const GATEWAY = "https://ai.gateway.lovable.dev/v1";
+type ModelKey = "wan-turbo" | "ltx-fast" | "cogvideox-5b";
 
-// Open-source text-to-video models on Hugging Face, tried in order.
-const HF_MODELS = [
-  "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
-  "Lightricks/LTX-Video",
-  "ali-vilab/text-to-video-ms-1.7b",
-];
-
-async function toDataUrl(url: string): Promise<string | undefined> {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return undefined;
-    const type = res.headers.get("content-type") ?? "image/jpeg";
-    const buf = new Uint8Array(await res.arrayBuffer());
-    let binary = "";
-    for (let i = 0; i < buf.length; i++) binary += String.fromCharCode(buf[i]);
-    return `data:${type};base64,${btoa(binary)}`;
-  } catch {
-    return undefined;
-  }
-}
+const MODELS: Record<ModelKey, { repo: string; fallbacks: string[]; label: string }> = {
+  "wan-turbo": {
+    repo: "Wan-AI/Wan2.1-T2V-1.3B-Diffusers",
+    fallbacks: ["ali-vilab/text-to-video-ms-1.7b"],
+    label: "Wan2.1-Turbo",
+  },
+  "ltx-fast": {
+    repo: "Lightricks/LTX-Video",
+    fallbacks: ["Lightricks/LTX-Video-0.9.7-distilled"],
+    label: "LTX-Video-Fast",
+  },
+  "cogvideox-5b": {
+    repo: "THUDM/CogVideoX-5b",
+    fallbacks: ["THUDM/CogVideoX-2b"],
+    label: "CogVideoX-5B",
+  },
+};
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -57,69 +53,27 @@ Deno.serve(async (req) => {
     );
 
     const hfToken = Deno.env.get("HUGGING_FACE_ACCESS_TOKEN");
-    const lovableKey = Deno.env.get("LOVABLE_API_KEY");
-    if (!hfToken && !lovableKey) {
-      return json({ error: "Video generation is not configured." }, 400);
+    if (!hfToken) {
+      return json({ error: "Video generation is not configured yet. Add your Hugging Face key in project settings." }, 200);
     }
 
     const body = await req.json();
-    const action = body?.action === "status" ? "status" : "start";
-
-    // ---- status (only the Lovable gateway path is async) ----
-    if (action === "status") {
-      const id = body?.predictionId;
-      if (!id || typeof id !== "string" || id.length > 100) return json({ error: "Invalid predictionId" }, 400);
-
-      const jobRes = await fetch(`${GATEWAY}/videos/${id}`, {
-        headers: { Authorization: `Bearer ${lovableKey}` },
-      });
-      if (!jobRes.ok) return json({ error: "Could not check video status" }, 502);
-      const job = await jobRes.json();
-      const status = job.status === "completed" ? "succeeded" : job.status === "failed" ? "failed" : "processing";
-      let videoUrl: string | null = null;
-
-      if (job.status === "completed") {
-        const path = `${user.id}/videos/${id}.mp4`;
-        const mp4Res = await fetch(`${GATEWAY}/videos/${id}/content`, {
-          headers: { Authorization: `Bearer ${lovableKey}` },
-        });
-        if (mp4Res.ok) {
-          const bytes = new Uint8Array(await mp4Res.arrayBuffer());
-          await admin.storage.from("user-images").upload(path, bytes, {
-            contentType: "video/mp4",
-            upsert: true,
-          });
-        }
-        const { data: signed } = await admin.storage.from("user-images").createSignedUrl(path, 60 * 60 * 24);
-        videoUrl = signed?.signedUrl ?? null;
-      }
-
-      await admin.from("generated_videos")
-        .update({
-          status,
-          video_url: videoUrl,
-          error: job.error?.message ? String(job.error.message).slice(0, 500) : null,
-        })
-        .eq("prediction_id", id)
-        .eq("user_id", user.id);
-
-      return json({ status, video_url: videoUrl, error: job.error?.message ?? null });
-    }
-
-    // ---- start ----
     const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
-    const imageUrl = typeof body?.imageUrl === "string" ? body.imageUrl : null;
-    if (prompt.length < 1 || prompt.length > 1500) return json({ error: "Prompt must be 1–1500 characters" }, 400);
-    if (imageUrl && imageUrl.length > 2000) return json({ error: "Invalid imageUrl" }, 400);
+    if (prompt.length < 1 || prompt.length > 1500) {
+      return json({ error: "Prompt must be 1–1500 characters" }, 400);
+    }
+    const modelKey: ModelKey = (["wan-turbo", "ltx-fast", "cogvideox-5b"] as ModelKey[])
+      .includes(body?.model) ? body.model as ModelKey : "wan-turbo";
+    const cfg = MODELS[modelKey];
 
-    const reqDur = Number(body?.duration);
-    const gwSeconds = reqDur === 4 ? "4" : reqDur === 6 ? "6" : "8";
-
-    // Hugging Face Inference API — synchronous: returns the MP4 bytes directly.
-    if (hfToken) {
+    // Generate one clip; returns a signed URL or an error string.
+    const genClip = async (
+      seconds: number,
+      clipPrompt: string,
+    ): Promise<{ url?: string; repo?: string; error?: string }> => {
       let lastError = "";
-      for (const model of HF_MODELS) {
-        const res = await fetch(`https://router.huggingface.co/hf-inference/models/${model}`, {
+      for (const repo of [cfg.repo, ...cfg.fallbacks]) {
+        const res = await fetch(`https://router.huggingface.co/hf-inference/models/${repo}`, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${hfToken}`,
@@ -127,8 +81,8 @@ Deno.serve(async (req) => {
             Accept: "video/mp4",
           },
           body: JSON.stringify({
-            inputs: prompt,
-            parameters: { num_frames: Math.min(Math.max(reqDur || 4, 2), 6) * 8 },
+            inputs: clipPrompt,
+            parameters: { num_frames: Math.round(Math.min(Math.max(seconds, 2), 10) * 8) },
           }),
         });
 
@@ -141,69 +95,57 @@ Deno.serve(async (req) => {
             contentType: "video/mp4",
             upsert: true,
           });
-          if (upErr) return json({ error: "Could not store the generated video." }, 500);
-          const { data: signed } = await admin.storage.from("user-images").createSignedUrl(path, 60 * 60 * 24);
+          if (upErr) return { error: "Could not store the generated video." };
+          const { data: signed } = await admin.storage
+            .from("user-images")
+            .createSignedUrl(path, 60 * 60 * 24);
 
           await admin.from("generated_videos").insert({
             user_id: user.id,
-            prompt,
+            prompt: clipPrompt,
             status: "succeeded",
             prediction_id: id,
-            model,
+            model: repo,
             video_url: signed?.signedUrl ?? null,
           });
-
-          return json({ status: "succeeded", video_url: signed?.signedUrl ?? null, model });
+          return { url: signed?.signedUrl ?? undefined, repo };
         }
 
         const errText = await res.text().catch(() => "");
         lastError = errText.slice(0, 300) || `HTTP ${res.status}`;
-        // 404 / 503 = model not served on the free Inference API right now — try the next one.
-        if (res.status === 404 || res.status === 503 || res.status === 400) continue;
         if (res.status === 401 || res.status === 403) {
-          return json({ error: "Your Hugging Face token was rejected. Update it in project settings." }, 200);
+          return { error: "Your Hugging Face key was rejected. Update it in project settings." };
         }
         if (res.status === 429) {
-          return json({ error: "Hugging Face free-tier rate limit reached. Try again in a few minutes.", retryable: true }, 200);
+          return { error: "Hugging Face rate limit reached. Try again in a few minutes." };
         }
+        // 404 / 503 / 400 → model unavailable right now, try the next repo.
       }
+      return { error: `Generation failed: ${lastError}` };
+    };
 
-      // No Hugging Face model could serve the request — fall back to the gateway if possible.
-      if (!lovableKey) {
-        return json({ error: `Hugging Face video generation failed: ${lastError}` }, 200);
-      }
-    }
-
-    const createRes = await fetch(`${GATEWAY}/videos`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${lovableKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "google/veo-3.1-lite",
-        prompt,
-        seconds: gwSeconds,
-        size: "1280x720",
-        ...(imageUrl ? { input_reference: await toDataUrl(imageUrl) } : {}),
-      }),
-    });
-    if (!createRes.ok) {
-      const err = await createRes.json().catch(() => null);
-      const expectedProviderError = createRes.status === 429 || createRes.status === 402 || createRes.status === 400;
+    // LTX-Video-Fast: 15 seconds built as two sequential 7.5s clips.
+    if (modelKey === "ltx-fast") {
+      const first = await genClip(7.5, `${prompt}. Part 1 of 2: the opening half of the scene.`);
+      if (first.error || !first.url) return json({ error: first.error ?? "Generation failed." }, 200);
+      const second = await genClip(
+        7.5,
+        `${prompt}. Part 2 of 2: the scene continues directly from the first half, same subject, lighting and camera style.`,
+      );
+      const clips = [first.url, ...(second.url ? [second.url] : [])];
       return json({
-        error: err?.message ?? "Video generation failed to start.",
-        errorCode: createRes.status,
-        outOfWorkspaceCredits: createRes.status === 402,
-        retryable: createRes.status === 429,
-      }, expectedProviderError ? 200 : 502);
+        status: "succeeded",
+        clips,
+        video_url: clips[0],
+        model: cfg.label,
+        partial: !second.url,
+        error: second.url ? null : "Only the first 7.5 seconds could be generated.",
+      });
     }
-    const job = await createRes.json();
-    await admin.from("generated_videos").insert({
-      user_id: user.id,
-      prompt,
-      status: "processing",
-      prediction_id: job.id,
-      model: "google/veo-3.1-lite",
-    });
-    return json({ predictionId: job.id, status: "processing" });
+
+    const clip = await genClip(Number(body?.duration) || 5, prompt);
+    if (clip.error || !clip.url) return json({ error: clip.error ?? "Generation failed." }, 200);
+    return json({ status: "succeeded", clips: [clip.url], video_url: clip.url, model: cfg.label });
   } catch (e) {
     console.error("generate-video error:", e instanceof Error ? e.message : e);
     return json({ error: "Internal server error" }, 500);
