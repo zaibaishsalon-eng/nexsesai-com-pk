@@ -19,6 +19,7 @@ import WatermarkRemover from "./pages/WatermarkRemover.tsx";
 import IdPhotoMaker from "./pages/IdPhotoMaker.tsx";
 import VirtualTryOn from "./pages/VirtualTryOn.tsx";
 import VideoGenerator from "./pages/VideoGenerator.tsx";
+import ImageGenerator from "./pages/ImageGenerator.tsx";
 
 
 
