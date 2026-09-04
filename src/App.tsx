@@ -55,6 +55,7 @@ const App = () => (
               <Route path="/id-photo" element={<ProtectedRoute><IdPhotoMaker /></ProtectedRoute>} />
               <Route path="/virtual-tryon" element={<ProtectedRoute><VirtualTryOn /></ProtectedRoute>} />
               <Route path="/video" element={<ProtectedRoute><VideoGenerator /></ProtectedRoute>} />
+              <Route path="/image-generator" element={<ProtectedRoute><ImageGenerator /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
