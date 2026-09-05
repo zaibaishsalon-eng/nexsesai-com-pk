@@ -51,6 +51,7 @@ Deno.serve(async (req) => {
       : { width: 1024, height: 1024 };
 
     // FLUX.1-schnell via the fal-ai provider on the Hugging Face router.
+    let lastFetchError = "";
     const res = await fetch(`https://router.huggingface.co/fal-ai/fal-ai/flux/schnell`, {
       method: "POST",
       headers: {
@@ -97,9 +98,9 @@ Deno.serve(async (req) => {
     if (bytes.byteLength < 500) return json({ error: "The model returned an empty image." }, 200);
 
     const id = crypto.randomUUID();
-    const path = `${user.id}/flux/${id}.png`;
+    const path = `${user.id}/flux/${id}.jpg`;
     const { error: upErr } = await admin.storage.from("user-images").upload(path, bytes, {
-      contentType: "image/png",
+      contentType: "image/jpeg",
       upsert: true,
     });
     if (upErr) return json({ error: "Could not store the generated image." }, 500);
