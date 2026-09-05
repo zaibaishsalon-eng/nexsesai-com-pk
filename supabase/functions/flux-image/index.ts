@@ -50,31 +50,47 @@ Deno.serve(async (req) => {
       ? { width: 576, height: 1024 }
       : { width: 1024, height: 1024 };
 
-    const res = await fetch(`https://router.huggingface.co/hf-inference/models/${MODEL}`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${hfToken}`,
-        "Content-Type": "application/json",
-        Accept: "image/png",
-      },
-      body: JSON.stringify({
-        inputs: prompt,
-        parameters: { width: size.width, height: size.height, num_inference_steps: 4 },
-      }),
-    });
+    const endpoints = [
+      `https://router.huggingface.co/hf-inference/models/${MODEL}`,
+      `https://router.huggingface.co/fal-ai/models/${MODEL}`,
+      `https://api-inference.huggingface.co/models/${MODEL}`,
+    ];
 
-    if (!res.ok) {
-      const errText = (await res.text().catch(() => "")).slice(0, 300);
-      if (res.status === 401 || res.status === 403) {
-        return json({ error: `Your Hugging Face key was rejected (${res.status}): ${errText}` }, 200);
-      }
-      if (res.status === 429) {
+    let res: Response | null = null;
+    let lastError = "";
+    let lastStatus = 0;
+    for (const url of endpoints) {
+      const attempt = await fetch(url, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${hfToken}`,
+          "Content-Type": "application/json",
+          Accept: "image/png",
+        },
+        body: JSON.stringify({
+          inputs: prompt,
+          parameters: { width: size.width, height: size.height, num_inference_steps: 4 },
+        }),
+      });
+      if (attempt.ok) { res = attempt; break; }
+      lastStatus = attempt.status;
+      lastError = (await attempt.text().catch(() => "")).slice(0, 300);
+      if (attempt.status === 429) {
         return json({ error: "Hugging Face rate limit reached. Try again in a few minutes.", retryable: true }, 200);
       }
-      if (res.status === 503) {
+    }
+
+    if (!res) {
+      if (lastStatus === 401 || lastStatus === 403) {
+        return json({
+          error:
+            "Your Hugging Face key does not have permission to run models. Create a token with the “Make calls to Inference Providers” permission enabled and save it again.",
+        }, 200);
+      }
+      if (lastStatus === 503) {
         return json({ error: "The FLUX model is warming up. Try again in a moment.", retryable: true }, 200);
       }
-      return json({ error: `Image generation failed: ${errText || `HTTP ${res.status}`}` }, 200);
+      return json({ error: `Image generation failed: ${lastError || `HTTP ${lastStatus}`}` }, 200);
     }
 
     const bytes = new Uint8Array(await res.arrayBuffer());
