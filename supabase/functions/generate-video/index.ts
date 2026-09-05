@@ -72,8 +72,12 @@ Deno.serve(async (req) => {
       clipPrompt: string,
     ): Promise<{ url?: string; repo?: string; error?: string }> => {
       let lastError = "";
-      for (const repo of [cfg.repo, ...cfg.fallbacks]) {
-        const res = await fetch(`https://router.huggingface.co/hf-inference/models/${repo}`, {
+      const targets = [cfg.repo, ...cfg.fallbacks].flatMap((repo) => [
+        { repo, url: `https://router.huggingface.co/hf-inference/models/${repo}` },
+        { repo, url: `https://api-inference.huggingface.co/models/${repo}` },
+      ]);
+      for (const { repo, url } of targets) {
+        const res = await fetch(url, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${hfToken}`,
