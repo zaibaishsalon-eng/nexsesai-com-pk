@@ -72,8 +72,14 @@ Deno.serve(async (req) => {
       clipPrompt: string,
     ): Promise<{ url?: string; repo?: string; error?: string }> => {
       let lastError = "";
-      for (const repo of [cfg.repo, ...cfg.fallbacks]) {
-        const res = await fetch(`https://router.huggingface.co/hf-inference/models/${repo}`, {
+      const targets = [cfg.repo, ...cfg.fallbacks].flatMap((repo) => [
+        { repo, url: `https://router.huggingface.co/hf-inference/models/${repo}` },
+        { repo, url: `https://router.huggingface.co/fal-ai/models/${repo}` },
+      ]);
+      for (const { repo, url } of targets) {
+        let res: Response;
+        try {
+          res = await fetch(url, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${hfToken}`,
@@ -84,7 +90,11 @@ Deno.serve(async (req) => {
             inputs: clipPrompt,
             parameters: { num_frames: Math.round(Math.min(Math.max(seconds, 2), 10) * 8) },
           }),
-        });
+          });
+        } catch (fetchErr) {
+          lastError = fetchErr instanceof Error ? fetchErr.message.slice(0, 200) : "network error";
+          continue;
+        }
 
         if (res.ok) {
           const bytes = new Uint8Array(await res.arrayBuffer());
@@ -114,7 +124,10 @@ Deno.serve(async (req) => {
         const errText = await res.text().catch(() => "");
         lastError = errText.slice(0, 300) || `HTTP ${res.status}`;
         if (res.status === 401 || res.status === 403) {
-          return { error: "Your Hugging Face key was rejected. Update it in project settings." };
+          return {
+            error:
+              "Your Hugging Face key does not have permission to run models. Create a token with the “Make calls to Inference Providers” permission enabled and save it again.",
+          };
         }
         if (res.status === 429) {
           return { error: "Hugging Face rate limit reached. Try again in a few minutes." };
