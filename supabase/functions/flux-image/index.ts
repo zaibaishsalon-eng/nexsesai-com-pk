@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
     if (!res.ok) {
       const errText = (await res.text().catch(() => "")).slice(0, 300);
       if (res.status === 401 || res.status === 403) {
-        return json({ error: "Your Hugging Face key was rejected. Update it in project settings." }, 200);
+        return json({ error: `Your Hugging Face key was rejected (${res.status}): ${errText}` }, 200);
       }
       if (res.status === 429) {
         return json({ error: "Hugging Face rate limit reached. Try again in a few minutes.", retryable: true }, 200);
