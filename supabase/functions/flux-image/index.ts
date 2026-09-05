@@ -50,61 +50,57 @@ Deno.serve(async (req) => {
       ? { width: 576, height: 1024 }
       : { width: 1024, height: 1024 };
 
-    const endpoints = [
-      `https://router.huggingface.co/hf-inference/models/${MODEL}`,
-      `https://router.huggingface.co/fal-ai/models/${MODEL}`,
-    ];
-
-    let res: Response | null = null;
-    let lastError = "";
-    let lastStatus = 0;
-    for (const url of endpoints) {
-      let attempt: Response;
-      try {
-        attempt = await fetch(url, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${hfToken}`,
-          "Content-Type": "application/json",
-          Accept: "image/png",
-        },
-        body: JSON.stringify({
-          inputs: prompt,
-          parameters: { width: size.width, height: size.height, num_inference_steps: 4 },
-        }),
-        });
-      } catch (fetchErr) {
-        lastError = fetchErr instanceof Error ? fetchErr.message.slice(0, 200) : "network error";
-        continue;
-      }
-      if (attempt.ok) { res = attempt; break; }
-      lastStatus = attempt.status;
-      lastError = (await attempt.text().catch(() => "")).slice(0, 300);
-      if (attempt.status === 429) {
-        return json({ error: "Hugging Face rate limit reached. Try again in a few minutes.", retryable: true }, 200);
-      }
-    }
+    // FLUX.1-schnell via the fal-ai provider on the Hugging Face router.
+    let lastFetchError = "";
+    const res = await fetch(`https://router.huggingface.co/fal-ai/fal-ai/flux/schnell`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${hfToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        prompt,
+        image_size: { width: size.width, height: size.height },
+        num_inference_steps: 4,
+        enable_safety_checker: true,
+      }),
+    }).catch((e) => {
+      lastFetchError = e instanceof Error ? e.message.slice(0, 200) : "network error";
+      return null;
+    });
 
     if (!res) {
-      if (lastStatus === 401 || lastStatus === 403) {
+      return json({ error: `Image generation failed: ${lastFetchError}` }, 200);
+    }
+    if (!res.ok) {
+      const errText = (await res.text().catch(() => "")).slice(0, 300);
+      if (res.status === 401 || res.status === 403) {
         return json({
           error:
             "Your Hugging Face key does not have permission to run models. Create a token with the “Make calls to Inference Providers” permission enabled and save it again.",
         }, 200);
       }
-      if (lastStatus === 503) {
+      if (res.status === 429) {
+        return json({ error: "Hugging Face rate limit reached. Try again in a few minutes.", retryable: true }, 200);
+      }
+      if (res.status === 503) {
         return json({ error: "The FLUX model is warming up. Try again in a moment.", retryable: true }, 200);
       }
-      return json({ error: `Image generation failed: ${lastError || `HTTP ${lastStatus}`}` }, 200);
+      return json({ error: `Image generation failed: ${errText || `HTTP ${res.status}`}` }, 200);
     }
 
-    const bytes = new Uint8Array(await res.arrayBuffer());
+    const payload = await res.json().catch(() => null);
+    const imageUrl: string | undefined = payload?.images?.[0]?.url;
+    if (!imageUrl) return json({ error: "The model returned an empty image." }, 200);
+    const imgRes = await fetch(imageUrl);
+    if (!imgRes.ok) return json({ error: "Could not download the generated image." }, 200);
+    const bytes = new Uint8Array(await imgRes.arrayBuffer());
     if (bytes.byteLength < 500) return json({ error: "The model returned an empty image." }, 200);
 
     const id = crypto.randomUUID();
-    const path = `${user.id}/flux/${id}.png`;
+    const path = `${user.id}/flux/${id}.jpg`;
     const { error: upErr } = await admin.storage.from("user-images").upload(path, bytes, {
-      contentType: "image/png",
+      contentType: "image/jpeg",
       upsert: true,
     });
     if (upErr) return json({ error: "Could not store the generated image." }, 500);
