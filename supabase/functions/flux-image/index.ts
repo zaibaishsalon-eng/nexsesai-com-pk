@@ -53,14 +53,15 @@ Deno.serve(async (req) => {
     const endpoints = [
       `https://router.huggingface.co/hf-inference/models/${MODEL}`,
       `https://router.huggingface.co/fal-ai/models/${MODEL}`,
-      `https://api-inference.huggingface.co/models/${MODEL}`,
     ];
 
     let res: Response | null = null;
     let lastError = "";
     let lastStatus = 0;
     for (const url of endpoints) {
-      const attempt = await fetch(url, {
+      let attempt: Response;
+      try {
+        attempt = await fetch(url, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${hfToken}`,
@@ -71,7 +72,11 @@ Deno.serve(async (req) => {
           inputs: prompt,
           parameters: { width: size.width, height: size.height, num_inference_steps: 4 },
         }),
-      });
+        });
+      } catch (fetchErr) {
+        lastError = fetchErr instanceof Error ? fetchErr.message.slice(0, 200) : "network error";
+        continue;
+      }
       if (attempt.ok) { res = attempt; break; }
       lastStatus = attempt.status;
       lastError = (await attempt.text().catch(() => "")).slice(0, 300);

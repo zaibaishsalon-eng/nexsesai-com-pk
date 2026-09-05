@@ -74,10 +74,12 @@ Deno.serve(async (req) => {
       let lastError = "";
       const targets = [cfg.repo, ...cfg.fallbacks].flatMap((repo) => [
         { repo, url: `https://router.huggingface.co/hf-inference/models/${repo}` },
-        { repo, url: `https://api-inference.huggingface.co/models/${repo}` },
+        { repo, url: `https://router.huggingface.co/fal-ai/models/${repo}` },
       ]);
       for (const { repo, url } of targets) {
-        const res = await fetch(url, {
+        let res: Response;
+        try {
+          res = await fetch(url, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${hfToken}`,
@@ -88,7 +90,11 @@ Deno.serve(async (req) => {
             inputs: clipPrompt,
             parameters: { num_frames: Math.round(Math.min(Math.max(seconds, 2), 10) * 8) },
           }),
-        });
+          });
+        } catch (fetchErr) {
+          lastError = fetchErr instanceof Error ? fetchErr.message.slice(0, 200) : "network error";
+          continue;
+        }
 
         if (res.ok) {
           const bytes = new Uint8Array(await res.arrayBuffer());
