@@ -17,20 +17,21 @@ import { toast } from "sonner";
 const MODELS = [
   {
     value: "wan-turbo",
-    label: "Wan2.1-Turbo",
+    label: "Wan 2.2 Turbo",
     hint: "Fast, reliable clips — the default choice.",
   },
   {
     value: "ltx-fast",
-    label: "LTX-Video-Fast (15s)",
-    hint: "Builds a 15-second video from two 7.5-second parts played back to back.",
+    label: "LTX-Video-Fast (long)",
+    hint: "Builds a longer video from two parts played back to back.",
   },
   {
     value: "cogvideox-5b",
-    label: "CogVideoX-5B",
+    label: "HunyuanVideo (Cinematic)",
     hint: "Higher quality backup — slower to finish.",
   },
 ] as const;
+
 
 const SPACES = [
   { label: "HD Video (Wan 2.2)", icon: Film, url: "https://upsampler-wan-2-2-14b-text-to-video.hf.space" },
