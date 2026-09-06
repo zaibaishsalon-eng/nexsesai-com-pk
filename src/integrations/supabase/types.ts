@@ -192,16 +192,19 @@ export type Database = {
       }
       user_secrets: {
         Row: {
+          hf_api_token: string | null
           replicate_api_token: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          hf_api_token?: string | null
           replicate_api_token?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          hf_api_token?: string | null
           replicate_api_token?: string | null
           updated_at?: string
           user_id?: string

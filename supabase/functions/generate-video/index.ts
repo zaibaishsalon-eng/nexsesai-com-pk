@@ -42,10 +42,16 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    const hfToken = Deno.env.get("HUGGING_FACE_ACCESS_TOKEN");
+    const { data: secretRow } = await admin
+      .from("user_secrets")
+      .select("hf_api_token")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    const hfToken = (secretRow?.hf_api_token as string | undefined) ?? "";
     if (!hfToken) {
-      return json({ error: "Video generation is not configured yet. Add your Hugging Face key in project settings." }, 200);
+      return json({ error: "Add your own Hugging Face access token to generate videos.", needsToken: true }, 200);
     }
+
 
     const body = await req.json();
     const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
