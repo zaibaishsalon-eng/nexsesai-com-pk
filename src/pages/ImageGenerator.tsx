@@ -37,12 +37,15 @@ const ImageGenerator = () => {
   const [style, setStyle] = useState("None");
   const [loading, setLoading] = useState(false);
   const [gallery, setGallery] = useState<string[]>([]);
+  const [tokenOpen, setTokenOpen] = useState(false);
   const inFlight = useRef(false);
   const { spend, refund } = useCredits();
+  const { status, reload } = useHfTokenStatus();
 
   const generate = async () => {
     if (inFlight.current) return;
     if (!prompt.trim()) { toast.error("Describe the image you want first."); return; }
+    if (!status.hasToken) { setTokenOpen(true); toast.error("Add your Hugging Face token first."); return; }
     if (!(await spend(1))) return;
 
     inFlight.current = true;
@@ -60,6 +63,7 @@ const ImageGenerator = () => {
         toast.success("Image ready");
       } else {
         await refund(1);
+        if (data?.needsToken) setTokenOpen(true);
         toast.error(data?.error ?? "Image generation failed.");
       }
     } catch (e) {
@@ -70,6 +74,7 @@ const ImageGenerator = () => {
       setLoading(false);
     }
   };
+
 
   return (
     <AppShell>
