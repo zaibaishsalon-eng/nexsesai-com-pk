@@ -12,7 +12,9 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useCredits } from "@/hooks/useCredits";
+import { HfTokenDialog, useHfTokenStatus } from "@/components/HfTokenDialog";
 import { toast } from "sonner";
+
 
 const RATIOS = [
   { value: "1:1", label: "Square (1:1)" },
