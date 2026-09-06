@@ -1,0 +1,1 @@
+ALTER TABLE public.user_secrets ADD COLUMN IF NOT EXISTS hf_api_token text;
