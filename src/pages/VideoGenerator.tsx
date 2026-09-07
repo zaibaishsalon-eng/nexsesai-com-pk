@@ -121,6 +121,19 @@ const VideoGenerator = () => {
     return done;
   };
 
+  const fetchFrame = async (p: string, seed: number, sceneNo: number, total: number) => {
+    for (let attempt = 0; attempt <= 3; attempt++) {
+      try {
+        return await loadFrame(frameUrl(p, seed + attempt * 977, model.model));
+      } catch {
+        if (attempt === 3) throw new Error("Servers are busy right now. Please press Generate again.");
+        setProgress(`Servers are busy, retrying scene ${sceneNo} of ${total}…`);
+        await wait(2500 * (attempt + 1));
+      }
+    }
+    throw new Error("Servers are busy right now. Please press Generate again.");
+  };
+
   const generate = async () => {
     if (inFlight.current) return;
     if (!prompt.trim()) { toast.error("Describe the video you want first."); return; }
@@ -135,8 +148,8 @@ const VideoGenerator = () => {
       const images: HTMLImageElement[] = [];
       for (let i = 0; i < n; i++) {
         setProgress(`Generating scene ${i + 1} of ${n}…`);
-        const p = `${base}. Cinematic film still, shot ${i + 1} of ${n} of one continuous moving scene, same subject, same lighting and camera style, motion progressing smoothly.`;
-        images.push(await loadFrame(frameUrl(p, seed + i)));
+        const p = `${base}. ${model.style} Cinematic film still, shot ${i + 1} of ${n} of one continuous moving scene, same subject, same lighting and camera style, motion progressing smoothly.`;
+        images.push(await fetchFrame(p, seed + i * 13, i + 1, n));
       }
       setProgress("Putting your video together…");
       const url = await renderVideo(images, Number(length));
@@ -150,6 +163,7 @@ const VideoGenerator = () => {
       setLoading(false);
     }
   };
+
 
   return (
     <AppShell>
