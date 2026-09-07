@@ -183,10 +183,32 @@ const VideoGenerator = () => {
 
           <div className="glass rounded-2xl p-5 md:p-7 space-y-5">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Length</label>
+              <label className="text-sm font-medium">Select AI Video Model</label>
+              <Select value={modelId} onValueChange={setModelId}>
+                <SelectTrigger className="h-12"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {MODELS.map((m) => (
+                    <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Duration</label>
               <Select value={length} onValueChange={setLength}>
                 <SelectTrigger className="h-12"><SelectValue /></SelectTrigger>
                 <SelectContent>
+                  {LENGTHS.map((l) => (
+                    <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Longer videos build more scenes, so they take a little more time.
+              </p>
+            </div>
+
                   {LENGTHS.map((l) => (
                     <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>
                   ))}
