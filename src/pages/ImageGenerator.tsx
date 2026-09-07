@@ -10,16 +10,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { supabase } from "@/integrations/supabase/client";
-import { useCredits } from "@/hooks/useCredits";
-import { HfTokenDialog, useHfTokenStatus } from "@/components/HfTokenDialog";
 import { toast } from "sonner";
 
-
 const RATIOS = [
-  { value: "1:1", label: "Square (1:1)" },
-  { value: "16:9", label: "Wide (16:9)" },
-  { value: "9:16", label: "Portrait (9:16)" },
+  { value: "1:1", label: "Square (1:1)", width: 1024, height: 1024 },
+  { value: "16:9", label: "Wide (16:9)", width: 1280, height: 720 },
+  { value: "9:16", label: "Portrait (9:16)", width: 720, height: 1280 },
 ];
 
 const STYLES = [
@@ -33,22 +29,29 @@ const STYLES = [
   "Neon cyberpunk",
 ];
 
+const buildImageUrl = (prompt: string, width: number, height: number, seed: number) =>
+  `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}` +
+  `?width=${width}&height=${height}&seed=${seed}&nologo=true&model=flux`;
+
+const loadImage = (url: string) =>
+  new Promise<void>((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve();
+    img.onerror = () => reject(new Error("Image generation failed. Try again."));
+    img.src = url;
+  });
+
 const ImageGenerator = () => {
   const [prompt, setPrompt] = useState("");
   const [ratio, setRatio] = useState("1:1");
   const [style, setStyle] = useState("None");
   const [loading, setLoading] = useState(false);
   const [gallery, setGallery] = useState<string[]>([]);
-  const [tokenOpen, setTokenOpen] = useState(false);
   const inFlight = useRef(false);
-  const { spend, refund } = useCredits();
-  const { status, reload } = useHfTokenStatus();
 
   const generate = async () => {
     if (inFlight.current) return;
     if (!prompt.trim()) { toast.error("Describe the image you want first."); return; }
-    if (!status.hasToken) { setTokenOpen(true); toast.error("Add your Hugging Face token first."); return; }
-    if (!(await spend(1))) return;
 
     inFlight.current = true;
     setLoading(true);
@@ -56,27 +59,18 @@ const ImageGenerator = () => {
       const fullPrompt = style === "None"
         ? prompt.trim()
         : `${prompt.trim()}. Style: ${style}, highly detailed, professional quality.`;
-      const { data, error } = await supabase.functions.invoke("flux-image", {
-        body: { prompt: fullPrompt, ratio },
-      });
-      if (error) throw new Error(error.message);
-      if (data?.image_url) {
-        setGallery((g) => [data.image_url, ...g]);
-        toast.success("Image ready");
-      } else {
-        await refund(1);
-        if (data?.needsToken) setTokenOpen(true);
-        toast.error(data?.error ?? "Image generation failed.");
-      }
+      const size = RATIOS.find((r) => r.value === ratio)!;
+      const url = buildImageUrl(fullPrompt, size.width, size.height, Math.floor(Math.random() * 1_000_000));
+      await loadImage(url);
+      setGallery((g) => [url, ...g]);
+      toast.success("Image ready");
     } catch (e) {
-      await refund(1);
       toast.error(e instanceof Error ? e.message : "Image generation failed.");
     } finally {
       inFlight.current = false;
       setLoading(false);
     }
   };
-
 
   return (
     <AppShell>
@@ -87,7 +81,7 @@ const ImageGenerator = () => {
               Image Generator
             </h1>
             <p className="text-muted-foreground">
-              Lightning-fast, high-quality images powered by FLUX.1 schnell.
+              Free and unlimited image generation — no key, no limits.
             </p>
           </div>
 
@@ -136,7 +130,7 @@ const ImageGenerator = () => {
               {loading ? (
                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating…</>
               ) : (
-                <><Sparkles className="w-4 h-4 mr-2" /> Generate Image (1 credit)</>
+                <><Sparkles className="w-4 h-4 mr-2" /> Generate Image (free)</>
               )}
             </Button>
           </div>
@@ -158,7 +152,7 @@ const ImageGenerator = () => {
                     loading="lazy"
                     className="w-full rounded-xl"
                   />
-                  <a href={url} download={`nexses-image-${i + 1}.png`} className="block">
+                  <a href={url} download={`nexses-image-${i + 1}.png`} target="_blank" rel="noreferrer" className="block">
                     <Button variant="secondary" size="sm" className="w-full">
                       <Download className="w-4 h-4 mr-2" /> Download
                     </Button>
