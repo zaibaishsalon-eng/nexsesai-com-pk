@@ -66,12 +66,15 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const VideoGenerator = () => {
   const [prompt, setPrompt] = useState("");
   const [length, setLength] = useState<string>("5");
+  const [modelId, setModelId] = useState<string>("default");
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState("");
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const inFlight = useRef(false);
 
   const selected = LENGTHS.find((l) => l.value === length)!;
+  const model = MODELS.find((m) => m.value === modelId)!;
+
 
   const renderVideo = async (images: HTMLImageElement[], seconds: number) => {
     const canvas = document.createElement("canvas");
