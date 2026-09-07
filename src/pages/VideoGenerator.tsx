@@ -10,72 +10,119 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { supabase } from "@/integrations/supabase/client";
-import { useCredits } from "@/hooks/useCredits";
 import { toast } from "sonner";
 
-const MODELS = [
-  {
-    value: "wan-turbo",
-    label: "Wan 2.2 Turbo",
-    hint: "Fast, reliable clips — the default choice.",
-  },
-  {
-    value: "ltx-fast",
-    label: "LTX-Video-Fast (long)",
-    hint: "Builds a longer video from two parts played back to back.",
-  },
-  {
-    value: "cogvideox-5b",
-    label: "HunyuanVideo (Cinematic)",
-    hint: "Higher quality backup — slower to finish.",
-  },
+const LENGTHS = [
+  { value: "5", label: "5 seconds", frames: 8 },
+  { value: "10", label: "10 seconds", frames: 14 },
+  { value: "15", label: "15 seconds", frames: 20 },
 ] as const;
-
 
 const SPACES = [
   { label: "HD Video (Wan 2.2)", icon: Film, url: "https://upsampler-wan-2-2-14b-text-to-video.hf.space" },
   { label: "Video with Sound (MiniMax H3)", icon: Music2, url: "https://mrfakename-minimax-h3-ultra-fast.hf.space" },
 ];
 
+const W = 1280;
+const H = 720;
+
+const frameUrl = (prompt: string, seed: number) =>
+  `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}` +
+  `?width=${W}&height=${H}&seed=${seed}&nologo=true&model=flux`;
+
+const loadFrame = (url: string) =>
+  new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("A frame could not be generated. Try again."));
+    img.src = url;
+  });
+
 const VideoGenerator = () => {
   const [prompt, setPrompt] = useState("");
-  const [model, setModel] = useState<string>("wan-turbo");
+  const [length, setLength] = useState<string>("5");
   const [loading, setLoading] = useState(false);
-  const [clips, setClips] = useState<string[]>([]);
-  const [clipIndex, setClipIndex] = useState(0);
+  const [progress, setProgress] = useState("");
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const inFlight = useRef(false);
-  const { spend, refund } = useCredits();
 
-  const selected = MODELS.find((m) => m.value === model)!;
+  const selected = LENGTHS.find((l) => l.value === length)!;
+
+  const renderVideo = async (images: HTMLImageElement[], seconds: number) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d")!;
+    const stream = canvas.captureStream(30);
+    const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+      ? "video/webm;codecs=vp9"
+      : "video/webm";
+    const recorder = new MediaRecorder(stream, { mimeType: mime });
+    const chunks: Blob[] = [];
+    recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+
+    const done = new Promise<string>((resolve) => {
+      recorder.onstop = () => resolve(URL.createObjectURL(new Blob(chunks, { type: "video/webm" })));
+    });
+
+    recorder.start();
+    const total = seconds * 1000;
+    const per = total / images.length;
+    const start = performance.now();
+
+    await new Promise<void>((resolve) => {
+      const draw = () => {
+        const t = performance.now() - start;
+        if (t >= total) { resolve(); return; }
+        const idx = Math.min(images.length - 1, Math.floor(t / per));
+        const local = (t - idx * per) / per;
+        const zoom = 1 + local * 0.06;
+        const dw = W * zoom;
+        const dh = H * zoom;
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
+        ctx.drawImage(images[idx], (W - dw) / 2, (H - dh) / 2, dw, dh);
+        if (local > 0.75 && idx + 1 < images.length) {
+          ctx.globalAlpha = (local - 0.75) / 0.25;
+          ctx.drawImage(images[idx + 1], 0, 0, W, H);
+          ctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(draw);
+      };
+      requestAnimationFrame(draw);
+    });
+
+    recorder.stop();
+    return done;
+  };
 
   const generate = async () => {
     if (inFlight.current) return;
     if (!prompt.trim()) { toast.error("Describe the video you want first."); return; }
-    if (!(await spend(1))) return;
 
     inFlight.current = true;
     setLoading(true);
-    setClips([]);
-    setClipIndex(0);
+    setVideoUrl(null);
     try {
-      const { data, error } = await supabase.functions.invoke("generate-video", {
-        body: { prompt: prompt.trim(), model, duration: 5 },
-      });
-      if (error) throw new Error(error.message);
-      if (data?.clips?.length) {
-        setClips(data.clips);
-        if (data.error) toast.warning(data.error);
-        else toast.success(`Video ready with ${data.model}`);
-      } else {
-        await refund(1);
-        toast.error(data?.error ?? "Video generation failed.");
+      const base = prompt.trim();
+      const seed = Math.floor(Math.random() * 1_000_000);
+      const n = selected.frames;
+      const images: HTMLImageElement[] = [];
+      for (let i = 0; i < n; i++) {
+        setProgress(`Generating scene ${i + 1} of ${n}…`);
+        const p = `${base}. Cinematic film still, shot ${i + 1} of ${n} of one continuous moving scene, same subject, same lighting and camera style, motion progressing smoothly.`;
+        images.push(await loadFrame(frameUrl(p, seed + i)));
       }
+      setProgress("Putting your video together…");
+      const url = await renderVideo(images, Number(length));
+      setVideoUrl(url);
+      toast.success("Video ready");
     } catch (e) {
-      await refund(1);
       toast.error(e instanceof Error ? e.message : "Video generation failed.");
     } finally {
       inFlight.current = false;
+      setProgress("");
       setLoading(false);
     }
   };
@@ -89,24 +136,24 @@ const VideoGenerator = () => {
               AI Video Generator
             </h1>
             <p className="text-muted-foreground">
-              Choose a model, describe your scene, and generate a video.
+              Free and unlimited — describe your scene and get a video, no key needed.
             </p>
           </div>
 
           <div className="glass rounded-2xl p-5 md:p-7 space-y-5">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Model</label>
-              <Select value={model} onValueChange={setModel}>
-                <SelectTrigger className="h-12">
-                  <SelectValue />
-                </SelectTrigger>
+              <label className="text-sm font-medium">Length</label>
+              <Select value={length} onValueChange={setLength}>
+                <SelectTrigger className="h-12"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {MODELS.map((m) => (
-                    <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>
+                  {LENGTHS.map((l) => (
+                    <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">{selected.hint}</p>
+              <p className="text-xs text-muted-foreground">
+                Longer videos build more scenes, so they take a little more time.
+              </p>
             </div>
 
             <div className="space-y-2">
@@ -126,38 +173,30 @@ const VideoGenerator = () => {
               className="w-full h-12 bg-gradient-primary text-primary-foreground border-0 font-medium"
             >
               {loading ? (
-                <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating…</>
+                <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {progress || "Generating…"}</>
               ) : (
-                <><Sparkles className="w-4 h-4 mr-2" /> Generate Video (1 credit)</>
+                <><Sparkles className="w-4 h-4 mr-2" /> Generate Video (free)</>
               )}
             </Button>
           </div>
 
-          {clips.length > 0 && (
+          {videoUrl && (
             <div className="glass rounded-2xl p-5 md:p-7 space-y-4">
               <video
-                key={clips[clipIndex]}
-                src={clips[clipIndex]}
+                key={videoUrl}
+                src={videoUrl}
                 autoPlay
+                loop
                 controls
                 playsInline
-                onEnded={() => setClipIndex((i) => (i + 1 < clips.length ? i + 1 : i))}
                 className="w-full rounded-xl bg-black"
               />
-              {clips.length > 1 && (
-                <p className="text-xs text-muted-foreground text-center">
-                  Part {clipIndex + 1} of {clips.length} — parts play one after another for the full 15 seconds.
-                </p>
-              )}
-              <div className="flex flex-wrap gap-3 justify-center">
-                {clips.map((c, i) => (
-                  <a key={c} href={c} download={`nexses-video-${i + 1}.mp4`}>
-                    <Button variant="secondary" size="sm">
-                      <Download className="w-4 h-4 mr-2" />
-                      Download{clips.length > 1 ? ` part ${i + 1}` : ""}
-                    </Button>
-                  </a>
-                ))}
+              <div className="flex justify-center">
+                <a href={videoUrl} download="nexses-video.webm">
+                  <Button variant="secondary" size="sm">
+                    <Download className="w-4 h-4 mr-2" /> Download video
+                  </Button>
+                </a>
               </div>
             </div>
           )}
