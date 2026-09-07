@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Film, Sparkles, Loader2, Download, ExternalLink, Music2 } from "lucide-react";
+import { Film, Sparkles, Loader2, Download, ExternalLink } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,31 +13,55 @@ import {
 import { toast } from "sonner";
 
 const LENGTHS = [
-  { value: "5", label: "5 seconds", frames: 8 },
-  { value: "10", label: "10 seconds", frames: 14 },
-  { value: "15", label: "15 seconds", frames: 20 },
+  { value: "5", label: "5 Seconds", frames: 8 },
+  { value: "10", label: "10 Seconds", frames: 14 },
+  { value: "15", label: "15 Seconds", frames: 20 },
+] as const;
+
+const MODELS = [
+  {
+    value: "default",
+    label: "Pollinations Default (Fast)",
+    model: "flux",
+    style: "",
+  },
+  {
+    value: "animatediff",
+    label: "AnimateDiff Tech",
+    model: "flux",
+    style: "Smooth animated motion style, vivid colours, stylised tech animation look, crisp linework.",
+  },
+  {
+    value: "cinematic",
+    label: "Futuristic Cinematic",
+    model: "flux",
+    style: "Futuristic cinematic look, anamorphic lens, dramatic volumetric lighting, film grain, ultra detailed.",
+  },
 ] as const;
 
 const SPACES = [
   { label: "HD Video (Wan 2.2)", icon: Film, url: "https://upsampler-wan-2-2-14b-text-to-video.hf.space" },
-  { label: "Video with Sound (MiniMax H3)", icon: Music2, url: "https://mrfakename-minimax-h3-ultra-fast.hf.space" },
 ];
 
 const W = 1280;
 const H = 720;
 
-const frameUrl = (prompt: string, seed: number) =>
+const frameUrl = (prompt: string, seed: number, model: string) =>
   `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}` +
-  `?width=${W}&height=${H}&seed=${seed}&nologo=true&model=flux`;
+  `?width=${W}&height=${H}&seed=${seed}&nologo=true&model=${model}&t=${Date.now()}`;
 
 const loadFrame = (url: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("A frame could not be generated. Try again."));
+    const timer = setTimeout(() => reject(new Error("timeout")), 45000);
+    img.onload = () => { clearTimeout(timer); resolve(img); };
+    img.onerror = () => { clearTimeout(timer); reject(new Error("frame failed")); };
     img.src = url;
   });
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 
 const VideoGenerator = () => {
   const [prompt, setPrompt] = useState("");
