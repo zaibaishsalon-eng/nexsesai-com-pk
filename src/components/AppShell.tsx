@@ -54,7 +54,7 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
         <Logo className="h-14" />
       </Link>
 
-      <nav className="p-3 space-y-1">
+      <nav className="p-3 space-y-1 overflow-y-auto min-h-0">
         {navItems.map((it) => {
           const active = pathname.startsWith(it.to);
           return (
