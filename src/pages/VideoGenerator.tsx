@@ -209,17 +209,8 @@ const VideoGenerator = () => {
               </p>
             </div>
 
-                  {LENGTHS.map((l) => (
-                    <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-muted-foreground">
-                Longer videos build more scenes, so they take a little more time.
-              </p>
-            </div>
-
             <div className="space-y-2">
+
               <label className="text-sm font-medium">Prompt</label>
               <Textarea
                 value={prompt}
