@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { PromptEnhancer, EnhancingOverlay } from "@/components/PromptEnhancer";
 
 const RATIOS = [
   { value: "1:1", label: "Square (1:1)", width: 1024, height: 1024 },
@@ -46,6 +47,7 @@ const ImageGenerator = () => {
   const [ratio, setRatio] = useState("1:1");
   const [style, setStyle] = useState("None");
   const [loading, setLoading] = useState(false);
+  const [enhancing, setEnhancing] = useState(false);
   const [gallery, setGallery] = useState<string[]>([]);
   const inFlight = useRef(false);
 
@@ -88,13 +90,23 @@ const ImageGenerator = () => {
           <div className="glass rounded-2xl p-5 md:p-7 space-y-5">
             <div className="space-y-2">
               <label className="text-sm font-medium">Prompt</label>
-              <Textarea
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                placeholder="A snow leopard on a mountain ridge at sunrise, ultra sharp detail"
-                rows={4}
-                maxLength={1500}
-              />
+              <div className="relative">
+                <Textarea
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  placeholder='Try "a red car", "a cat" or "a house", then tap the wand'
+                  rows={4}
+                  maxLength={1500}
+                  className="pr-12 glass"
+                />
+                {enhancing && <EnhancingOverlay />}
+                <PromptEnhancer
+                  value={prompt}
+                  onEnhance={setPrompt}
+                  onEnhancingChange={setEnhancing}
+                  disabled={loading}
+                />
+              </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
