@@ -65,6 +65,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const VideoGenerator = () => {
   const [prompt, setPrompt] = useState("");
+  const [enhancing, setEnhancing] = useState(false);
   const [length, setLength] = useState<string>("5");
   const [modelId, setModelId] = useState<string>("default");
   const [loading, setLoading] = useState(false);
@@ -212,13 +213,23 @@ const VideoGenerator = () => {
             <div className="space-y-2">
 
               <label className="text-sm font-medium">Prompt</label>
-              <Textarea
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                placeholder="A neon-lit city street at night, slow camera push forward, cinematic"
-                rows={4}
-                maxLength={1500}
-              />
+              <div className="relative">
+                <Textarea
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  placeholder='Try "a red car", "a cat" or "a house", then tap the wand'
+                  rows={4}
+                  maxLength={1500}
+                  className="pr-12 glass"
+                />
+                {enhancing && <EnhancingOverlay />}
+                <PromptEnhancer
+                  value={prompt}
+                  onEnhance={setPrompt}
+                  onEnhancingChange={setEnhancing}
+                  disabled={loading}
+                />
+              </div>
             </div>
 
             <Button
