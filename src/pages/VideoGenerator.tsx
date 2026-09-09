@@ -3,6 +3,7 @@ import { Film, Sparkles, Loader2, Download, ExternalLink } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { PromptEnhancer, EnhancingOverlay } from "@/components/PromptEnhancer";
 import {
   Select,
   SelectContent,
