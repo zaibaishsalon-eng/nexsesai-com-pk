@@ -90,13 +90,23 @@ const ImageGenerator = () => {
           <div className="glass rounded-2xl p-5 md:p-7 space-y-5">
             <div className="space-y-2">
               <label className="text-sm font-medium">Prompt</label>
-              <Textarea
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                placeholder="A snow leopard on a mountain ridge at sunrise, ultra sharp detail"
-                rows={4}
-                maxLength={1500}
-              />
+              <div className="relative">
+                <Textarea
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  placeholder='Try "a red car", "a cat" or "a house", then tap the wand'
+                  rows={4}
+                  maxLength={1500}
+                  className="pr-12 glass"
+                />
+                {enhancing && <EnhancingOverlay />}
+                <PromptEnhancer
+                  value={prompt}
+                  onEnhance={setPrompt}
+                  onEnhancingChange={setEnhancing}
+                  disabled={loading}
+                />
+              </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
