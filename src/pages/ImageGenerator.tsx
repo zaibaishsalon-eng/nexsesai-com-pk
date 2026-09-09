@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { PromptEnhancer, EnhancingOverlay } from "@/components/PromptEnhancer";
 
 const RATIOS = [
   { value: "1:1", label: "Square (1:1)", width: 1024, height: 1024 },
@@ -46,6 +47,7 @@ const ImageGenerator = () => {
   const [ratio, setRatio] = useState("1:1");
   const [style, setStyle] = useState("None");
   const [loading, setLoading] = useState(false);
+  const [enhancing, setEnhancing] = useState(false);
   const [gallery, setGallery] = useState<string[]>([]);
   const inFlight = useRef(false);
 
