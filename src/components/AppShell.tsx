@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Menu, Wand2, Eraser, Mic, Box, Sparkles, Zap, Droplets, IdCard, Shirt, Video } from "lucide-react";
+import { MessageSquare, Image as ImageIcon, Settings, LogOut, Plus, Menu, Wand2, Eraser, Mic, Box, Sparkles, Zap, Droplets, IdCard, Shirt, Video, LibraryBig } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { CreditsBadge } from "@/components/CreditsBadge";
 import { Button } from "@/components/ui/button";
@@ -35,6 +35,7 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
     { to: "/chat", label: "Chat", icon: MessageSquare },
     { to: "/video", label: "AI Video Generator", icon: Video },
     { to: "/image-generator", label: "Image Generator", icon: Sparkles },
+    { to: "/prompt-library", label: "Prompt Library", icon: LibraryBig },
     { to: "/id-photo", label: "AI ID Photo Maker", icon: IdCard },
     { to: "/virtual-tryon", label: "Virtual Try-On Clothes", icon: Shirt },
     { to: "/restore-photo", label: "Restore Old Photo", icon: Sparkles },
