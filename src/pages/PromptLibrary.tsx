@@ -3,132 +3,16 @@ import { LibraryBig, Copy, Check } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-
-type Category = "Images" | "Text" | "Coding";
-type Model = "ChatGPT" | "Gemini" | "Midjourney" | "Flux";
-
-interface PromptItem {
-  title: string;
-  prompt: string;
-  category: Category;
-  model: Model;
-  image: string;
-}
-
-const MODEL_STYLES: Record<Model, string> = {
-  ChatGPT: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
-  Gemini: "bg-blue-500/15 text-blue-400 border-blue-500/30",
-  Midjourney: "bg-fuchsia-500/15 text-fuchsia-400 border-fuchsia-500/30",
-  Flux: "bg-amber-500/15 text-amber-400 border-amber-500/30",
-};
-
-const CATEGORY_STYLES: Record<Category, string> = {
-  Images: "bg-primary/15 text-primary border-primary/30",
-  Text: "bg-accent/15 text-accent border-accent/30",
-  Coding: "bg-secondary text-secondary-foreground border-border",
-};
-
-const PROMPTS: PromptItem[] = [
-  {
-    title: "Neon City Sports Car",
-    category: "Images",
-    model: "Midjourney",
-    prompt:
-      "A sleek cinematic red sports car driving through a futuristic neon-lit city at night, reflections on wet asphalt, motion blur, 8k resolution, highly detailed, photorealistic --ar 16:9",
-    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    title: "Astronaut Portrait",
-    category: "Images",
-    model: "Flux",
-    prompt:
-      "Ultra-detailed portrait of an astronaut floating in deep space, helmet visor reflecting a distant galaxy, soft rim lighting, cinematic depth of field, hyperrealistic.",
-    image: "https://images.unsplash.com/photo-1454789548928-9efd52dc4031?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    title: "Misty Mountain Cabin",
-    category: "Images",
-    model: "Midjourney",
-    prompt:
-      "A cozy wooden cabin on a misty mountain ridge at sunrise, warm light glowing from windows, pine forest, volumetric fog, matte painting style, ultra wide shot.",
-    image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    title: "Cyberpunk Street Market",
-    category: "Images",
-    model: "Flux",
-    prompt:
-      "Bustling cyberpunk street market at night, holographic signs, vendors selling glowing tech gadgets, rain-slicked streets, Blade Runner mood, 35mm film grain.",
-    image: "https://images.unsplash.com/photo-1515630278258-407f66498911?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    title: "Minimal Product Shot",
-    category: "Images",
-    model: "Gemini",
-    prompt:
-      "Minimalist studio product photograph of wireless headphones floating on a soft pastel gradient background, dramatic soft shadows, commercial advertising quality, centered composition.",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    title: "Blog Post Writer",
-    category: "Text",
-    model: "ChatGPT",
-    prompt:
-      "Act as an expert content writer. Write a 1000-word SEO-optimized blog post about [topic]. Use a friendly tone, include a catchy introduction, 4 H2 sections with actionable tips, and a conclusion with a call to action.",
-    image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    title: "Email Polisher",
-    category: "Text",
-    model: "Gemini",
-    prompt:
-      "Rewrite the following email to be professional, concise, and persuasive. Keep it under 150 words, open with a clear purpose, and end with a specific next step: [paste email].",
-    image: "https://images.unsplash.com/photo-1596526131083-e8c633c948d2?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    title: "Story Idea Generator",
-    category: "Text",
-    model: "ChatGPT",
-    prompt:
-      "Give me 5 original short-story premises that combine [genre A] with [genre B]. For each, include a one-line hook, a protagonist with a flaw, and a twist ending.",
-    image: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    title: "Social Media Hooks",
-    category: "Text",
-    model: "Gemini",
-    prompt:
-      "Write 10 scroll-stopping opening hooks for a short video about [topic]. Mix curiosity gaps, bold claims, and questions. Keep each under 12 words.",
-    image: "https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    title: "React Component Builder",
-    category: "Coding",
-    model: "ChatGPT",
-    prompt:
-      "Act as a senior React engineer. Build a reusable [component] in TypeScript with Tailwind CSS. Include props interface, loading and error states, accessibility attributes, and a short usage example.",
-    image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    title: "SQL Query Optimizer",
-    category: "Coding",
-    model: "Gemini",
-    prompt:
-      "Review this SQL query for performance issues: [paste query]. Suggest indexes, rewrite subqueries as joins where beneficial, and explain each change in one sentence.",
-    image: "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    title: "Bug Detective",
-    category: "Coding",
-    model: "ChatGPT",
-    prompt:
-      "You are a debugging expert. Given this error message and code snippet, identify the root cause, explain why it happens, and provide a corrected version with comments: [paste code].",
-    image: "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=800&q=80",
-  },
-];
-
-const CATEGORIES: (Category | "All")[] = ["All", "Images", "Text", "Coding"];
-const MODELS: (Model | "All")[] = ["All", "ChatGPT", "Gemini", "Midjourney", "Flux"];
+import {
+  ALL_PROMPTS,
+  CATEGORIES,
+  CATEGORY_STYLES,
+  MODELS,
+  MODEL_STYLES,
+  type PromptCategory as Category,
+  type PromptItem,
+  type PromptModel as Model,
+} from "@/data/staticPrompts";
 
 const PromptLibrary = () => {
   const [category, setCategory] = useState<Category | "All">("All");
