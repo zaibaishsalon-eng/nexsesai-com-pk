@@ -40,7 +40,7 @@ const PromptLibrary = () => {
       document.execCommand("copy");
       ta.remove();
     }
-    setCopiedId(item.title);
+    setCopiedId(item.id);
     toast.success("Prompt copied to clipboard");
     setTimeout(() => setCopiedId(null), 1800);
   };
