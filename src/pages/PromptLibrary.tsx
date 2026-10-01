@@ -81,21 +81,33 @@ const PromptLibrary = () => {
 
           {/* Filter bar */}
           <div className="glass rounded-2xl p-4 md:p-5 space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs uppercase tracking-wider text-muted-foreground mr-1">Category</span>
-              {CATEGORIES.map((c) => (
-                <FilterButton key={c} active={category === c} onClick={() => setCategory(c)}>
-                  {c}
-                </FilterButton>
-              ))}
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               <span className="text-xs uppercase tracking-wider text-muted-foreground mr-1">AI Model</span>
               {MODELS.map((m) => (
-                <FilterButton key={m} active={model === m} onClick={() => setModel(m)}>
+                <button
+                  key={m}
+                  onClick={() => setModel(m)}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold border transition-all duration-200 ${
+                    model === m
+                      ? m === "All"
+                        ? "bg-gradient-primary text-primary-foreground border-transparent shadow-glow"
+                        : MODEL_PILL_ACTIVE[m]
+                      : "glass text-muted-foreground hover:text-foreground hover:border-primary/40"
+                  }`}
+                >
                   {m}
-                </FilterButton>
+                </button>
               ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border/50">
+              <span className="text-xs uppercase tracking-wider text-muted-foreground mr-1 mt-3">Category</span>
+              <div className="flex flex-wrap items-center gap-2 mt-3">
+                {CATEGORIES.map((c) => (
+                  <FilterButton key={c} active={category === c} onClick={() => setCategory(c)}>
+                    {c}
+                  </FilterButton>
+                ))}
+              </div>
             </div>
           </div>
 
