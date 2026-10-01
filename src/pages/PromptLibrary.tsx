@@ -9,6 +9,7 @@ import {
   CATEGORY_STYLES,
   MODELS,
   MODEL_STYLES,
+  MODEL_PILL_ACTIVE,
   type PromptCategory as Category,
   type PromptItem,
   type PromptModel as Model,
