@@ -21,7 +21,7 @@ const PromptLibrary = () => {
 
   const filtered = useMemo(
     () =>
-      PROMPTS.filter(
+      ALL_PROMPTS.filter(
         (p) =>
           (category === "All" || p.category === category) &&
           (model === "All" || p.model === model)
@@ -40,7 +40,7 @@ const PromptLibrary = () => {
       document.execCommand("copy");
       ta.remove();
     }
-    setCopiedId(item.title);
+    setCopiedId(item.id);
     toast.success("Prompt copied to clipboard");
     setTimeout(() => setCopiedId(null), 1800);
   };
@@ -75,7 +75,7 @@ const PromptLibrary = () => {
               <LibraryBig className="w-8 h-8 text-primary" /> AI Prompt Library
             </h1>
             <p className="text-muted-foreground">
-              Hand-picked prompts for images, text, and coding — copy and use them anywhere.
+              {ALL_PROMPTS.length}+ prompts for images, text, and coding — showing {filtered.length}.
             </p>
           </div>
 
@@ -108,7 +108,7 @@ const PromptLibrary = () => {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((item) => (
               <div
-                key={item.title}
+                key={item.id}
                 className="glass rounded-2xl overflow-hidden group transition-all duration-300 hover:-translate-y-1.5 hover:shadow-glow hover:border-primary/40 animate-fade-in-up"
               >
                 <div className="relative h-40 overflow-hidden">
@@ -141,7 +141,7 @@ const PromptLibrary = () => {
                     className="w-full group-hover:bg-gradient-primary group-hover:text-primary-foreground group-hover:border-0 transition-all"
                     onClick={() => copyPrompt(item)}
                   >
-                    {copiedId === item.title ? (
+                    {copiedId === item.id ? (
                       <><Check className="w-4 h-4 mr-2" /> Copied!</>
                     ) : (
                       <><Copy className="w-4 h-4 mr-2" /> Copy Prompt</>
