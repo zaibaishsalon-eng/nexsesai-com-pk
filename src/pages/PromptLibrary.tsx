@@ -108,7 +108,7 @@ const PromptLibrary = () => {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((item) => (
               <div
-                key={item.title}
+                key={item.id}
                 className="glass rounded-2xl overflow-hidden group transition-all duration-300 hover:-translate-y-1.5 hover:shadow-glow hover:border-primary/40 animate-fade-in-up"
               >
                 <div className="relative h-40 overflow-hidden">
