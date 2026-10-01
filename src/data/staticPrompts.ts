@@ -315,6 +315,7 @@ export function generatePrompts(basePrompts: BasePrompt[] = BASE_PROMPTS): Promp
         variation: variation.label,
         title: `${base.title} — ${variation.label}`,
         prompt: `${base.prompt} ${variation.suffix}`,
+        image: STYLE_IMAGES[variation.label] ?? base.image,
       });
     });
   });
