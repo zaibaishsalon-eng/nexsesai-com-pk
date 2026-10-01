@@ -141,7 +141,7 @@ const PromptLibrary = () => {
                     className="w-full group-hover:bg-gradient-primary group-hover:text-primary-foreground group-hover:border-0 transition-all"
                     onClick={() => copyPrompt(item)}
                   >
-                    {copiedId === item.title ? (
+                    {copiedId === item.id ? (
                       <><Check className="w-4 h-4 mr-2" /> Copied!</>
                     ) : (
                       <><Copy className="w-4 h-4 mr-2" /> Copy Prompt</>
