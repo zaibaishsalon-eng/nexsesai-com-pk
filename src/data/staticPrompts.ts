@@ -1,5 +1,5 @@
 export type PromptCategory = "Images" | "Text" | "Coding";
-export type PromptModel = "ChatGPT" | "Gemini" | "Midjourney" | "Flux";
+export type PromptModel = "Nexses AI" | "ChatGPT" | "Gemini" | "Midjourney" | "Flux";
 
 export interface BasePrompt {
   title: string;
@@ -15,10 +15,20 @@ export interface PromptItem extends BasePrompt {
 }
 
 export const MODEL_STYLES: Record<PromptModel, string> = {
+  "Nexses AI": "bg-primary/20 text-primary border-primary/40 shadow-glow",
   ChatGPT: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
   Gemini: "bg-blue-500/15 text-blue-400 border-blue-500/30",
   Midjourney: "bg-fuchsia-500/15 text-fuchsia-400 border-fuchsia-500/30",
   Flux: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+};
+
+/** Pill styling for the active state of each model filter button. */
+export const MODEL_PILL_ACTIVE: Record<PromptModel, string> = {
+  "Nexses AI": "bg-gradient-primary text-primary-foreground border-transparent shadow-glow",
+  ChatGPT: "bg-emerald-500 text-white border-emerald-400",
+  Gemini: "bg-blue-500 text-white border-blue-400",
+  Midjourney: "bg-fuchsia-500 text-white border-fuchsia-400",
+  Flux: "bg-amber-500 text-black border-amber-400",
 };
 
 export const CATEGORY_STYLES: Record<PromptCategory, string> = {
@@ -28,7 +38,14 @@ export const CATEGORY_STYLES: Record<PromptCategory, string> = {
 };
 
 export const CATEGORIES: (PromptCategory | "All")[] = ["All", "Images", "Text", "Coding"];
-export const MODELS: (PromptModel | "All")[] = ["All", "ChatGPT", "Gemini", "Midjourney", "Flux"];
+export const MODELS: (PromptModel | "All")[] = [
+  "All",
+  "Nexses AI",
+  "ChatGPT",
+  "Gemini",
+  "Midjourney",
+  "Flux",
+];
 
 /** Hand-written seed prompts. Keep this list small — variations are generated. */
 export const BASE_PROMPTS: BasePrompt[] = [
