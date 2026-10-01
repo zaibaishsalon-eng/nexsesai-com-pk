@@ -21,7 +21,7 @@ const PromptLibrary = () => {
 
   const filtered = useMemo(
     () =>
-      PROMPTS.filter(
+      ALL_PROMPTS.filter(
         (p) =>
           (category === "All" || p.category === category) &&
           (model === "All" || p.model === model)
