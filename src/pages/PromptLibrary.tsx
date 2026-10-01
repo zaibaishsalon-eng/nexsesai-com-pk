@@ -75,7 +75,7 @@ const PromptLibrary = () => {
               <LibraryBig className="w-8 h-8 text-primary" /> AI Prompt Library
             </h1>
             <p className="text-muted-foreground">
-              Hand-picked prompts for images, text, and coding — copy and use them anywhere.
+              {ALL_PROMPTS.length}+ prompts for images, text, and coding — showing {filtered.length}.
             </p>
           </div>
 
