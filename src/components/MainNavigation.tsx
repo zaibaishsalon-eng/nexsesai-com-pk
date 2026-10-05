@@ -1,6 +1,5 @@
 import { Menu } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
-import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -35,7 +34,8 @@ export const MainNavigation = () => (
   <header className="fixed inset-x-0 top-0 z-50 border-b border-border glass-strong">
     <div className="container flex h-24 items-center justify-between gap-4">
       <Link to="/" aria-label="Nexses home" className="flex shrink-0 items-center">
-        <Logo className="h-16 md:h-20" />
+        <span className="flex h-9 w-9 items-center justify-center rounded-md bg-gradient-primary font-display text-lg font-bold text-primary-foreground shadow-glow">N</span>
+        <span className="ml-2 font-display text-lg font-semibold text-foreground">Nexses <span className="text-primary">AI</span></span>
       </Link>
 
       <NavigationLinks className="hidden lg:flex" />
