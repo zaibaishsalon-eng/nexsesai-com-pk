@@ -9,12 +9,12 @@ import orb from "@/assets/nexses-orb.png";
 import { useEffect, useState } from "react";
 
 const features = [
-  { icon: MessageSquare, title: "Conversational AI", desc: "Chat naturally with Nexses. Context-aware, fast, and thoughtful answers." },
-  { icon: ImageIcon, title: "Image Generation", desc: "Turn prompts into stunning visuals with multiple style presets." },
+  { icon: MessageSquare, title: "Free AI Chat", desc: "Chat naturally with Nexses, a free AI chatbot and assistant. Context-aware, fast, and thoughtful answers." },
+  { icon: ImageIcon, title: "Free Image Generator", desc: "Turn text prompts into stunning visuals with our free AI image generator and multiple style presets." },
   { icon: Zap, title: "Real-time Streaming", desc: "Watch responses appear word-by-word. No waiting, no buffering." },
   { icon: Shield, title: "Private & Secure", desc: "Your conversations are encrypted and only ever visible to you." },
-  { icon: Globe, title: "Multilingual", desc: "Speak any language. Nexses understands and responds in kind." },
-  { icon: Sparkles, title: "Always Improving", desc: "Powered by the latest models, updated continuously." },
+  { icon: Globe, title: "Multilingual", desc: "Speak any language. Nexses AI understands and responds in kind." },
+  { icon: Sparkles, title: "Always Improving", desc: "Powered by the latest AI models, updated continuously." },
 ];
 
 const testimonials = [
@@ -24,8 +24,9 @@ const testimonials = [
 ];
 
 const faqs = [
-  { q: "Is Nexses free to try?", a: "Yes — the Free plan gives you daily messages and a handful of image generations. Upgrade anytime." },
+  { q: "Is Nexses a free AI chatbot?", a: "Yes — Nexses AI is free to use. The Free plan gives you daily free AI chat messages and free image generations. Upgrade anytime." },
   { q: "Which AI models power Nexses?", a: "Nexses uses state-of-the-art frontier models, balancing speed and intelligence behind one elegant interface." },
+  { q: "Is the image generator really free?", a: "Yes — the Nexses free image generator turns text prompts into artwork at no cost, with generous daily limits on the Free plan." },
   { q: "Can I use my own data?", a: "Pro users can upload context and reference past conversations. We never train models on your data." },
   { q: "How do I cancel?", a: "Cancel any time from your settings. No questions, no friction." },
 ];
@@ -92,7 +93,7 @@ const Index = () => {
               Your AI,<br /><span className="text-gradient">reimagined.</span>
             </h1>
             <p className="text-lg text-muted-foreground max-w-xl">
-              Nexses is a futuristic AI workspace for chatting, creating, and exploring ideas. One interface, infinite possibilities.
+              Nexses AI is a free AI chatbot and assistant with a built-in free image generator — a futuristic workspace for chatting, creating, and exploring ideas. One interface, infinite possibilities.
             </p>
             <div className="flex flex-wrap gap-3">
               <Button asChild size="lg" className="bg-gradient-primary text-primary-foreground hover:opacity-90 border-0 glow">
