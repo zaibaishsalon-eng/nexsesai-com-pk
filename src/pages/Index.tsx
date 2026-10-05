@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Sparkles, MessageSquare, Image as ImageIcon, Zap, Shield, Globe, Check, Twitter, Github, Linkedin, ArrowRight } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { MainNavigation } from "@/components/MainNavigation";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import orb from "@/assets/nexses-orb.png";
@@ -77,24 +78,7 @@ const TypingDemo = () => {
 const Index = () => {
   return (
     <div className="min-h-screen">
-      {/* Nav */}
-      <header className="fixed top-0 inset-x-0 z-50 glass border-b border-border">
-        <div className="container flex items-center justify-between h-24">
-          <Link to="/" className="flex items-center">
-            <Logo className="h-16 md:h-20" />
-          </Link>
-          <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
-            <a href="#features" className="hover:text-foreground transition">Features</a>
-            <a href="#demo" className="hover:text-foreground transition">Demo</a>
-            <Link to="/pricing" className="hover:text-foreground transition">Pricing</Link>
-            <a href="#faq" className="hover:text-foreground transition">FAQ</a>
-          </nav>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm"><Link to="/auth">Sign in</Link></Button>
-            <Button asChild size="sm" className="bg-gradient-primary text-primary-foreground hover:opacity-90 border-0"><Link to="/auth?mode=signup">Get started</Link></Button>
-          </div>
-        </div>
-      </header>
+      <MainNavigation />
 
       {/* Hero */}
       <section className="pt-32 pb-20 container relative">

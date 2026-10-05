@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { NavigationLinks } from "@/components/MainNavigation";
 
 interface Conv { id: string; title: string; updated_at: string }
 
@@ -113,7 +114,9 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
         </Sheet>
       </div>
       <main className="flex-1 overflow-hidden flex flex-col">
-        <header className="h-14 shrink-0 border-b border-border glass flex items-center justify-end px-4 md:px-6 gap-3">
+        <header className="h-14 shrink-0 border-b border-border glass flex items-center justify-between pl-16 pr-4 md:px-6 gap-3">
+          <NavigationLinks className="hidden lg:flex" />
+          <div className="hidden lg:block" />
           <CreditsBadge />
         </header>
         <div className="flex-1 overflow-hidden">{children}</div>
