@@ -9,6 +9,7 @@ export const primaryNavigation = [
   { label: "AI Chat", to: "/chat" },
   { label: "Image Generator", to: "/image-generator" },
   { label: "Prompts Library", to: "/prompt-library" },
+  { label: "Pricing", to: "/pricing" },
 ] as const;
 
 export const NavigationLinks = ({ className }: { className?: string }) => (
@@ -39,7 +40,7 @@ export const MainNavigation = () => (
 
       <NavigationLinks className="hidden lg:flex" />
 
-      <div className="hidden items-center gap-2 sm:flex">
+      <div className="hidden items-center gap-2 lg:flex">
         <Button asChild variant="ghost" size="sm"><Link to="/auth">Sign in</Link></Button>
         <Button asChild size="sm" className="border-0 bg-gradient-primary text-primary-foreground hover:opacity-90">
           <Link to="/auth?mode=signup">Get started</Link>
@@ -48,7 +49,7 @@ export const MainNavigation = () => (
 
       <Sheet>
         <SheetTrigger asChild>
-          <Button variant="outline" size="icon" className="glass sm:hidden" aria-label="Open navigation menu">
+          <Button variant="outline" size="icon" className="glass lg:hidden" aria-label="Open navigation menu">
             <Menu className="h-5 w-5" />
           </Button>
         </SheetTrigger>
@@ -70,11 +71,6 @@ export const MainNavigation = () => (
                 </NavLink>
               </SheetClose>
             ))}
-            <SheetClose asChild>
-              <NavLink to="/pricing" className="rounded-md px-4 py-3 text-base font-medium text-muted-foreground hover:bg-secondary hover:text-foreground">
-                Pricing
-              </NavLink>
-            </SheetClose>
           </nav>
           <div className="mt-8 grid gap-3 border-t border-border pt-6">
             <SheetClose asChild><Button asChild variant="outline"><Link to="/auth">Sign in</Link></Button></SheetClose>
