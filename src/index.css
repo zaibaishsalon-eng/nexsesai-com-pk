@@ -106,6 +106,11 @@
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 8px; }
   ::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.5); }
+
+  /* Buttery-smooth easing for every transition in the app */
+  button, a, input, textarea {
+    transition-timing-function: var(--transition-smooth);
+  }
 }
 
 @layer components {
@@ -147,6 +152,77 @@
             mask-composite: exclude;
     pointer-events: none;
   }
+
+  /* Hyper-premium composer: cyan/purple gradient border + ambient glow */
+  .composer-glow {
+    position: relative;
+    border: 1px solid transparent;
+    box-shadow: 0 0 28px hsl(var(--accent) / 0.1), 0 0 44px hsl(var(--primary) / 0.1);
+    transition: box-shadow 500ms var(--transition-smooth);
+  }
+  .composer-glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: linear-gradient(120deg, hsl(var(--accent) / 0.75), hsl(var(--primary) / 0.6) 50%, hsl(var(--accent) / 0.75));
+    background-size: 220% 100%;
+    animation: gradient-pan 6s linear infinite;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    pointer-events: none;
+  }
+  .composer-glow:focus-within {
+    box-shadow: 0 0 40px hsl(var(--accent) / 0.22), 0 0 64px hsl(var(--primary) / 0.18);
+  }
+
+  /* Soft radial halo behind the empty-state hero */
+  .hero-radial-glow {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    transform: translate(-50%, -50%);
+    width: 360px;
+    height: 360px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, hsl(var(--primary) / 0.2) 0%, hsl(var(--primary-glow) / 0.1) 38%, hsl(var(--accent) / 0.07) 55%, transparent 72%);
+    filter: blur(18px);
+    pointer-events: none;
+    animation: pulse-slow 5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  /* Neon blue active state for sidebar items */
+  .nav-active {
+    position: relative;
+    background: linear-gradient(90deg, hsl(var(--accent) / 0.2), hsl(var(--accent) / 0.08) 55%, hsl(var(--primary) / 0.06));
+    box-shadow: inset 0 0 0 1px hsl(var(--accent) / 0.22), 0 0 16px hsl(var(--accent) / 0.12);
+    color: hsl(var(--foreground));
+  }
+  .nav-active::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 18%;
+    bottom: 18%;
+    width: 3px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, hsl(var(--accent)), hsl(var(--primary)));
+    box-shadow: 0 0 10px hsl(var(--accent) / 0.9), 0 0 22px hsl(var(--accent) / 0.45);
+  }
+
+  /* Sleek glowing button hover */
+  .btn-glow-hover {
+    transition: all 300ms var(--transition-smooth);
+  }
+  .btn-glow-hover:hover {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.45);
+    transform: translateY(-1px);
+  }
+  .btn-glow-hover:active {
+    transform: scale(0.97);
+  }
 }
 
 @layer utilities {
@@ -178,6 +254,10 @@
 @keyframes typing-bounce {
   0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
   30% { transform: translateY(-6px); opacity: 1; }
+}
+@keyframes gradient-pan {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 220% 50%; }
 }
 @keyframes fade-in-up {
   from { opacity: 0; transform: translateY(16px); }
