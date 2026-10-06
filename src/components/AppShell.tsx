@@ -57,14 +57,14 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
       </Link>
 
       <nav className="p-3 space-y-1 overflow-y-auto min-h-0">
-        {navItems.map((it) => {
+          {navItems.map((it) => {
           const active = pathname.startsWith(it.to);
           return (
             <Link key={it.to} to={it.to}
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                active ? "bg-primary/15 text-primary" : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+              className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                active ? "nav-active" : "text-muted-foreground hover:text-foreground hover:bg-secondary/50 hover:translate-x-1"
               }`}>
-              <it.icon className="w-4 h-4" />{it.label}
+              <it.icon className={`w-4 h-4 shrink-0 transition-colors duration-300 ${active ? "text-accent" : "group-hover:text-accent"}`} />{it.label}
             </Link>
           );
         })}
@@ -82,8 +82,8 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
             <div className="space-y-1">
               {convs.map((c) => (
                 <button key={c.id} onClick={() => onSelectConv?.(c.id)}
-                  className={`w-full text-left px-3 py-2 rounded-lg text-sm truncate transition-colors ${
-                    currentConvId === c.id ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                  className={`w-full text-left px-3 py-2 rounded-lg text-sm truncate transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    currentConvId === c.id ? "bg-secondary text-foreground shadow-[0_0_12px_hsl(var(--primary)/0.2)]" : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground hover:translate-x-0.5"
                   }`}>
                   {c.title}
                 </button>

@@ -225,12 +225,13 @@ const Chat = () => {
           )}
           <div className="max-w-3xl mx-auto space-y-6">
             {messages.length === 0 && (
-              <div className="text-center py-20 space-y-4 animate-fade-in-up">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-primary mx-auto flex items-center justify-center glow animate-pulse-glow">
-                  <Sparkles className="w-8 h-8 text-primary-foreground" />
+              <div className="text-center py-20 space-y-5 animate-fade-in-up relative">
+                <div className="hero-radial-glow" aria-hidden />
+                <div className="relative w-20 h-20 rounded-3xl bg-gradient-primary mx-auto flex items-center justify-center glow animate-pulse-glow">
+                  <Sparkles className="w-10 h-10 text-primary-foreground" />
                 </div>
-                <h2 className="font-display text-3xl font-bold">How can I help today?</h2>
-                <p className="text-muted-foreground">Ask anything, drop files, or enable Deep Search.</p>
+                <h2 className="relative font-display text-4xl md:text-5xl font-bold">How can I help today?</h2>
+                <p className="relative text-muted-foreground">Ask anything, drop files, or enable Deep Search.</p>
               </div>
             )}
             {messages.map((m, i) => (
@@ -298,15 +299,15 @@ const Chat = () => {
                 })}
               </div>
             )}
-            <div className="glass rounded-2xl p-2 flex gap-2 items-end">
+            <div className="glass composer-glow rounded-2xl p-2 flex gap-2 items-end">
               <input ref={fileRef} type="file" multiple className="hidden"
                 onChange={(e) => e.target.files && uploadFiles(e.target.files)} />
               <Button onClick={() => fileRef.current?.click()} disabled={uploading}
-                size="icon" variant="ghost" className="shrink-0" title="Attach (1 KB–50 MB)">
+                size="icon" variant="ghost" className="shrink-0 btn-glow-hover" title="Attach (1 KB–50 MB)">
                 {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Paperclip className="w-4 h-4" />}
               </Button>
               <Button onClick={() => setDeepSearch((v) => !v)} size="sm" variant={deepSearch ? "default" : "ghost"}
-                className={`shrink-0 gap-1.5 ${deepSearch ? "bg-gradient-primary text-primary-foreground border-0" : ""}`}
+                className={`shrink-0 gap-1.5 btn-glow-hover ${deepSearch ? "bg-gradient-primary text-primary-foreground border-0" : ""}`}
                 title="Deep Search uses a stronger reasoning model">
                 <Telescope className="w-4 h-4" /> Deep Search
               </Button>
@@ -315,12 +316,12 @@ const Chat = () => {
                 placeholder={listening ? "Listening…" : deepSearch ? "Ask deeply…" : "Message Nexses…"} rows={1}
                 className="resize-none bg-transparent border-0 focus-visible:ring-0 min-h-[44px] max-h-40" />
               <Button onClick={toggleVoice} size="icon" variant={listening ? "default" : "ghost"}
-                className={`shrink-0 ${listening ? "bg-destructive text-destructive-foreground animate-pulse" : ""}`}
+                className={`shrink-0 btn-glow-hover ${listening ? "bg-destructive text-destructive-foreground animate-pulse" : ""}`}
                 title={listening ? "Stop voice input" : "Voice input"}>
                 {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               </Button>
               <Button onClick={send} disabled={streaming || (!input.trim() && attachments.length === 0)}
-                size="icon" className="bg-gradient-primary text-primary-foreground border-0 shrink-0">
+                size="icon" className="bg-gradient-primary text-primary-foreground border-0 shrink-0 btn-glow-hover">
                 <Send className="w-4 h-4" />
               </Button>
             </div>
