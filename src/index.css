@@ -212,6 +212,24 @@
     box-shadow: 0 0 10px hsl(var(--accent) / 0.9), 0 0 22px hsl(var(--accent) / 0.45);
   }
 
+  /* Deep Search toggle */
+  .deep-toggle {
+    transition: all 450ms cubic-bezier(0.22, 1, 0.36, 1);
+    border: 1px solid transparent;
+  }
+  .deep-toggle-on {
+    color: hsl(160 90% 70%);
+    background: linear-gradient(90deg, hsl(150 85% 45% / 0.18), hsl(185 90% 50% / 0.18));
+    border-color: hsl(170 90% 55% / 0.5);
+    box-shadow: 0 0 14px hsl(165 90% 50% / 0.45), inset 0 0 10px hsl(185 90% 55% / 0.15);
+    animation: deep-pulse 2.4s ease-in-out infinite;
+  }
+  .deep-toggle-on:hover { background: linear-gradient(90deg, hsl(150 85% 45% / 0.28), hsl(185 90% 50% / 0.28)); }
+  @keyframes deep-pulse {
+    0%, 100% { box-shadow: 0 0 10px hsl(165 90% 50% / 0.35), inset 0 0 8px hsl(185 90% 55% / 0.12); }
+    50% { box-shadow: 0 0 22px hsl(175 90% 50% / 0.6), inset 0 0 12px hsl(185 90% 55% / 0.2); }
+  }
+
   /* Sleek glowing button hover */
   .btn-glow-hover {
     transition: all 300ms var(--transition-smooth);
@@ -274,3 +292,18 @@
 .animate-fade-in-up { animation: fade-in-up 0.6s var(--transition-smooth) both; }
 .animate-scale-in { animation: scale-in 0.4s var(--transition-smooth) both; }
 .animate-pulse-slow { animation: pulse-slow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+@layer components {
+  .soon-badge {
+    background: hsl(var(--background) / 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid hsl(var(--accent) / 0.4);
+    color: hsl(var(--accent));
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    box-shadow: 0 0 16px hsl(var(--accent) / 0.25);
+  }
+}

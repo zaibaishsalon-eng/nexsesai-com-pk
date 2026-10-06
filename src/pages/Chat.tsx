@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Send, Sparkles, User, Telescope, Paperclip, X, Loader2, Mic, MicOff } from "lucide-react";
+import { Send, Sparkles, User, Telescope, Paperclip, X, Loader2, Mic, MicOff, Square, Copy, Check, ThumbsUp, ThumbsDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 interface Msg { id?: string; role: "user" | "assistant"; content: string }
@@ -18,6 +18,37 @@ const extractImageUrls = (text: string): string[] => {
   return urls.filter(isImageUrl);
 };
 
+const CodeBlock = ({ code, lang }: { code: string; lang: string }) => {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    await navigator.clipboard.writeText(code);
+    setCopied(true); toast.success("Code copied");
+    setTimeout(() => setCopied(false), 1500);
+  };
+  return (
+    <div className="relative my-2 rounded-xl border border-border bg-background/70 overflow-hidden whitespace-normal">
+      <div className="flex items-center justify-between px-3 py-1.5 border-b border-border text-xs text-muted-foreground">
+        <span className="font-mono">{lang || "code"}</span>
+        <button onClick={copy} className="flex items-center gap-1 rounded-md px-2 py-0.5 hover:bg-secondary hover:text-foreground transition-all duration-300">
+          {copied ? <Check className="w-3 h-3 text-accent" /> : <Copy className="w-3 h-3" />}{copied ? "Copied" : "Copy Code"}
+        </button>
+      </div>
+      <pre className="p-3 overflow-x-auto text-xs font-mono whitespace-pre"><code>{code}</code></pre>
+    </div>
+  );
+};
+
+const renderContent = (text: string) => {
+  const parts = text.split(/```/);
+  return parts.map((part, i) => {
+    if (i % 2 === 0) return <span key={i}>{part}</span>;
+    const nl = part.indexOf("\n");
+    const lang = nl > -1 ? part.slice(0, nl).trim() : "";
+    const code = nl > -1 ? part.slice(nl + 1).replace(/\n$/, "") : part;
+    return <CodeBlock key={i} code={code} lang={lang} />;
+  });
+};
+
 const Chat = () => {
   const { user } = useAuth();
 
@@ -28,6 +59,9 @@ const Chat = () => {
   const [deepSearch, setDeepSearch] = useState(false);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [feedback, setFeedback] = useState<Record<number, "up" | "down">>({});
+  const abortRef = useRef<AbortController | null>(null);
+  const stopGenerating = () => abortRef.current?.abort();
   const [dragOver, setDragOver] = useState(false);
   const [listening, setListening] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -148,6 +182,8 @@ const Chat = () => {
         setMessages(newMsgs);
         return;
       }
+      const controller = new AbortController();
+      abortRef.current = controller;
       const resp = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`, {
         method: "POST",
         headers: {
@@ -155,6 +191,7 @@ const Chat = () => {
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           Authorization: `Bearer ${session.access_token}`,
         },
+        signal: controller.signal,
         body: JSON.stringify({
           messages: newMsgs.map(({ role, content }) => ({ role, content })),
           deepSearch,
@@ -177,7 +214,9 @@ const Chat = () => {
       let assembled = "";
       let done = false;
       while (!done) {
-        const { done: d, value } = await reader.read();
+        let chunk: ReadableStreamReadResult<Uint8Array>;
+        try { chunk = await reader.read(); } catch { break; }
+        const { done: d, value } = chunk;
         if (d) break;
         buf += decoder.decode(value, { stream: true });
         let nl: number;
@@ -204,10 +243,12 @@ const Chat = () => {
         await supabase.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", activeConvId);
       }
     } catch (e) {
+      if ((e as Error)?.name === "AbortError") return;
       toast.error("Connection error");
       setMessages(newMsgs);
     } finally {
       setStreaming(false);
+      abortRef.current = null;
     }
   };
 
@@ -244,7 +285,7 @@ const Chat = () => {
                 <div className={`px-4 py-3 rounded-2xl max-w-[85%] whitespace-pre-wrap text-sm leading-relaxed ${
                   m.role === "user" ? "bg-gradient-primary text-primary-foreground" : "glass"
                 }`}>
-                  {m.content || (streaming && i === messages.length - 1 && (
+                  {m.content ? renderContent(m.content) : (streaming && i === messages.length - 1 && (
                     <span className="flex gap-1 items-center py-1">
                       <span className="typing-dot" style={{ animationDelay: "0ms" }} />
                       <span className="typing-dot" style={{ animationDelay: "150ms" }} />
@@ -258,6 +299,21 @@ const Chat = () => {
                           <img src={u} alt="attachment" className="max-h-48 rounded-lg border border-border/50" />
                         </a>
                       ))}
+                    </div>
+                  )}
+                  {m.role === "assistant" && m.content && !(streaming && i === messages.length - 1) && (
+                    <div className="mt-2 flex gap-1 text-muted-foreground">
+                      {(["up", "down"] as const).map((v) => {
+                        const Icon = v === "up" ? ThumbsUp : ThumbsDown;
+                        const on = feedback[i] === v;
+                        return (
+                          <button key={v} title={v === "up" ? "Good response" : "Bad response"}
+                            onClick={() => { setFeedback((f) => ({ ...f, [i]: v })); toast.success("Thanks for your feedback"); }}
+                            className={`p-1 rounded-md transition-all duration-300 hover:bg-secondary hover:text-foreground ${on ? "text-accent" : ""}`}>
+                            <Icon className={`w-3.5 h-3.5 ${on ? "fill-current" : ""}`} />
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -307,7 +363,7 @@ const Chat = () => {
                 {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Paperclip className="w-4 h-4" />}
               </Button>
               <Button onClick={() => setDeepSearch((v) => !v)} size="sm" variant={deepSearch ? "default" : "ghost"}
-                className={`shrink-0 gap-1.5 btn-glow-hover ${deepSearch ? "bg-gradient-primary text-primary-foreground border-0" : ""}`}
+                className={`shrink-0 gap-1.5 deep-toggle ${deepSearch ? "deep-toggle-on" : ""}`}
                 title="Deep Search uses a stronger reasoning model">
                 <Telescope className="w-4 h-4" /> Deep Search
               </Button>
@@ -320,6 +376,12 @@ const Chat = () => {
                 title={listening ? "Stop voice input" : "Voice input"}>
                 {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               </Button>
+              {streaming && (
+                <Button onClick={stopGenerating} size="icon" variant="outline" title="Stop generating"
+                  className="shrink-0 animate-fade-in-up border-destructive/50 text-destructive hover:bg-destructive/10">
+                  <Square className="w-4 h-4 fill-current" />
+                </Button>
+              )}
               <Button onClick={send} disabled={streaming || (!input.trim() && attachments.length === 0)}
                 size="icon" className="bg-gradient-primary text-primary-foreground border-0 shrink-0 btn-glow-hover">
                 <Send className="w-4 h-4" />
