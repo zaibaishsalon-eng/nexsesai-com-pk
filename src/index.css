@@ -292,3 +292,18 @@
 .animate-fade-in-up { animation: fade-in-up 0.6s var(--transition-smooth) both; }
 .animate-scale-in { animation: scale-in 0.4s var(--transition-smooth) both; }
 .animate-pulse-slow { animation: pulse-slow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+@layer components {
+  .soon-badge {
+    background: hsl(var(--background) / 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid hsl(var(--accent) / 0.4);
+    color: hsl(var(--accent));
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    box-shadow: 0 0 16px hsl(var(--accent) / 0.25);
+  }
+}
