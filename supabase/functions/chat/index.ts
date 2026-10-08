@@ -46,7 +46,14 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { messages, deepSearch } = await req.json();
+    const { messages, deepSearch, nexsesModel, maxTokens } = await req.json();
+    const MODEL_MAP: Record<string, string> = {
+      "nexses-fast": "google/gemini-3-flash-preview",
+      "nexses-pro": "google/gemini-2.5-pro",
+      "nexses-vision": "google/gemini-2.5-flash",
+    };
+    const chosenModel = deepSearch ? "google/gemini-2.5-pro" : (MODEL_MAP[nexsesModel] ?? MODEL_MAP["nexses-fast"]);
+    const tokenLimit = Number.isFinite(maxTokens) ? Math.min(8192, Math.max(256, Math.floor(maxTokens))) : undefined;
 
     // Validate messages payload
     if (!Array.isArray(messages) || messages.length === 0) {
@@ -85,7 +92,8 @@ Deno.serve(async (req) => {
       method: "POST",
       headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: deepSearch ? "google/gemini-2.5-pro" : "google/gemini-3-flash-preview",
+        model: chosenModel,
+        ...(tokenLimit ? { max_tokens: tokenLimit } : {}),
         messages: [
           { role: "system", content: deepSearch
             ? `${SYSTEM_PROMPT}\n\nDEEP SEARCH MODE: Think step-by-step, explore multiple angles, and return a thorough, well-structured, deeply reasoned answer with clear sections.`
