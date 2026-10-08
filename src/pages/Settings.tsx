@@ -7,7 +7,25 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader2, Eye, EyeOff, CheckCircle2, XCircle, Plug } from "lucide-react";
+import { Loader2, Eye, EyeOff, CheckCircle2, XCircle, Plug, Camera, KeyRound, Save, User as UserIcon } from "lucide-react";
+import { Slider } from "@/components/ui/slider";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+const applyTheme = (t: string) => {
+  const dark = t === "system" ? window.matchMedia("(prefers-color-scheme: dark)").matches : t !== "light";
+  document.documentElement.classList.toggle("dark", dark);
+  document.documentElement.classList.toggle("light", !dark);
+};
+
+const SaveBar = ({ onClick, loading, disabled }: { onClick: () => void; loading: boolean; disabled?: boolean }) => (
+  <div className="flex justify-end pt-4 border-t border-border/60">
+    <Button onClick={onClick} disabled={loading || disabled}
+      className="bg-gradient-primary text-primary-foreground border-0 min-w-36 transition-all duration-300 btn-glow-hover">
+      {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+      {loading ? "Saving…" : "Save Changes"}
+    </Button>
+  </div>
+);
 
 const Settings = () => {
   const { user } = useAuth();
@@ -15,6 +33,15 @@ const Settings = () => {
   const [theme, setTheme] = useState("dark");
   const [language, setLanguage] = useState("en");
   const [saving, setSaving] = useState(false);
+  const [savingPrefs, setSavingPrefs] = useState(false);
+  const [aiModel, setAiModel] = useState(() => localStorage.getItem("nexses-default-model") ?? "nexses-fast");
+  const [maxTokens, setMaxTokens] = useState(() => Number(localStorage.getItem("nexses-max-tokens") ?? 2048));
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [pwOpen, setPwOpen] = useState(false);
+  const [newPw, setNewPw] = useState("");
+  const [confirmPw, setConfirmPw] = useState("");
+  const [savingPw, setSavingPw] = useState(false);
   const [replicateToken, setReplicateToken] = useState("");
   const [showToken, setShowToken] = useState(false);
   const [savedTokenMask, setSavedTokenMask] = useState<string | null>(null);
@@ -31,8 +58,11 @@ const Settings = () => {
         setDisplayName(data.display_name ?? "");
         setTheme(data.theme);
         setLanguage(data.language);
-        document.documentElement.classList.toggle("dark", data.theme === "dark");
-        document.documentElement.classList.toggle("light", data.theme === "light");
+        applyTheme(data.theme);
+        if (data.avatar_url) {
+          supabase.storage.from("user-images").createSignedUrl(data.avatar_url, 3600)
+            .then(({ data: u }) => u && setAvatarUrl(u.signedUrl));
+        }
       }
     });
     supabase.functions.invoke("get-replicate-token-status").then(({ data }) => {
@@ -40,15 +70,52 @@ const Settings = () => {
     });
   }, [user]);
 
-  const save = async () => {
+  const saveProfile = async () => {
     if (!user) return;
+    const name = displayName.trim();
+    if (name.length > 100) { toast.error("Name must be under 100 characters"); return; }
     setSaving(true);
-    const { error } = await supabase.from("profiles").update({ display_name: displayName, theme, language }).eq("id", user.id);
+    const { error } = await supabase.from("profiles").update({ display_name: name }).eq("id", user.id);
     setSaving(false);
     if (error) { toast.error("Could not save"); return; }
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    document.documentElement.classList.toggle("light", theme === "light");
-    toast.success("Settings saved");
+    toast.success("Account saved");
+  };
+
+  const savePrefs = async () => {
+    if (!user) return;
+    setSavingPrefs(true);
+    const { error } = await supabase.from("profiles").update({ theme, language }).eq("id", user.id);
+    localStorage.setItem("nexses-default-model", aiModel);
+    localStorage.setItem("nexses-max-tokens", String(maxTokens));
+    setSavingPrefs(false);
+    if (error) { toast.error("Could not save"); return; }
+    applyTheme(theme);
+    toast.success("Preferences saved");
+  };
+
+  const uploadAvatar = async (file: File) => {
+    if (!user) return;
+    if (!file.type.startsWith("image/")) { toast.error("Please choose an image"); return; }
+    if (file.size < 1024 || file.size > 50 * 1024 * 1024) { toast.error("Image must be 1 KB – 50 MB"); return; }
+    setUploadingAvatar(true);
+    const path = `${user.id}/avatar-${Date.now()}.${file.name.split(".").pop() || "png"}`;
+    const { error } = await supabase.storage.from("user-images").upload(path, file, { upsert: true });
+    if (!error) await supabase.from("profiles").update({ avatar_url: path }).eq("id", user.id);
+    setUploadingAvatar(false);
+    if (error) { toast.error("Upload failed"); return; }
+    setAvatarUrl(URL.createObjectURL(file));
+    toast.success("Avatar updated");
+  };
+
+  const changePassword = async () => {
+    if (newPw.length < 8) { toast.error("Password must be at least 8 characters"); return; }
+    if (newPw !== confirmPw) { toast.error("Passwords don't match"); return; }
+    setSavingPw(true);
+    const { error } = await supabase.auth.updateUser({ password: newPw });
+    setSavingPw(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Password changed");
+    setPwOpen(false); setNewPw(""); setConfirmPw("");
   };
 
   const testConnection = async () => {
@@ -101,19 +168,49 @@ const Settings = () => {
           </div>
 
           <div className="glass-strong rounded-2xl p-6 space-y-5">
-            <h2 className="font-display text-lg font-semibold">Profile</h2>
-            <div className="space-y-2">
-              <Label>Email</Label>
-              <Input value={user?.email ?? ""} disabled className="bg-secondary/50" />
+            <h2 className="font-display text-lg font-semibold">Account</h2>
+            <div className="flex flex-col sm:flex-row gap-5 sm:items-end">
+              <label className="group relative w-24 h-24 shrink-0 rounded-2xl border-2 border-dashed border-border hover:border-accent cursor-pointer overflow-hidden bg-secondary/40 flex items-center justify-center transition-all duration-300"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) uploadAvatar(f); }}>
+                {avatarUrl ? <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" /> : <UserIcon className="w-8 h-8 text-muted-foreground" />}
+                <span className="absolute inset-0 bg-background/70 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  {uploadingAvatar ? <Loader2 className="w-5 h-5 animate-spin" /> : <Camera className="w-5 h-5" />}
+                </span>
+                <input type="file" accept="image/*" className="hidden" disabled={uploadingAvatar}
+                  onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadAvatar(f); e.target.value = ""; }} />
+              </label>
+              <div className="flex-1 space-y-2">
+                <Label>Email</Label>
+                <Input value={user?.email ?? ""} disabled className="bg-secondary/50" />
+              </div>
             </div>
             <div className="space-y-2">
               <Label>Display name</Label>
-              <Input value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="bg-secondary/50" placeholder="Your name" />
+              <Input value={displayName} maxLength={100} onChange={(e) => setDisplayName(e.target.value)} className="bg-secondary/50" placeholder="Your name" />
             </div>
-
+            <Button variant="outline" onClick={() => setPwOpen(true)} className="gap-2">
+              <KeyRound className="w-4 h-4" /> Change Password
+            </Button>
+            <SaveBar onClick={saveProfile} loading={saving} />
           </div>
 
-
+          <Dialog open={pwOpen} onOpenChange={setPwOpen}>
+            <DialogContent>
+              <DialogHeader><DialogTitle>Change password</DialogTitle></DialogHeader>
+              <div className="space-y-3">
+                <div className="space-y-2"><Label>New password</Label>
+                  <Input type="password" value={newPw} onChange={(e) => setNewPw(e.target.value)} autoComplete="new-password" /></div>
+                <div className="space-y-2"><Label>Confirm password</Label>
+                  <Input type="password" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} autoComplete="new-password" /></div>
+              </div>
+              <DialogFooter>
+                <Button onClick={changePassword} disabled={savingPw} className="bg-gradient-primary text-primary-foreground border-0">
+                  {savingPw && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Update password
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
 
           <div className="glass-strong rounded-2xl p-6 space-y-5">
             <h2 className="font-display text-lg font-semibold">Preferences</h2>
@@ -124,6 +221,7 @@ const Settings = () => {
                 <SelectContent>
                   <SelectItem value="dark">Dark</SelectItem>
                   <SelectItem value="light">Light</SelectItem>
+                  <SelectItem value="system">System</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -140,6 +238,24 @@ const Settings = () => {
                 </SelectContent>
               </Select>
             </div>
+            <div className="space-y-2">
+              <Label>Default AI Model</Label>
+              <Select value={aiModel} onValueChange={setAiModel}>
+                <SelectTrigger className="bg-secondary/50"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="nexses-fast">Nexses-Fast</SelectItem>
+                  <SelectItem value="nexses-pro">Nexses-Pro</SelectItem>
+                  <SelectItem value="nexses-vision">Nexses-Vision</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-3">
+              <div className="flex justify-between"><Label>Max Response Tokens</Label>
+                <span className="text-sm font-mono text-accent">{maxTokens.toLocaleString()}</span></div>
+              <Slider min={256} max={8192} step={256} value={[maxTokens]} onValueChange={(v) => setMaxTokens(v[0])} />
+              <div className="flex justify-between text-xs text-muted-foreground"><span>256</span><span>8,192</span></div>
+            </div>
+            <SaveBar onClick={savePrefs} loading={savingPrefs} />
           </div>
 
           <div className="glass-strong rounded-2xl p-6 space-y-5">
@@ -200,15 +316,9 @@ const Settings = () => {
                 {testing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Plug className="w-4 h-4 mr-2" />}
                 Test connection
               </Button>
-              <Button onClick={saveToken} disabled={savingToken || !replicateToken.trim()} className="bg-gradient-primary text-primary-foreground border-0">
-                {savingToken && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Save token
-              </Button>
             </div>
+            <SaveBar onClick={saveToken} loading={savingToken} disabled={!replicateToken.trim()} />
           </div>
-
-          <Button onClick={save} disabled={saving} className="bg-gradient-primary text-primary-foreground border-0">
-            {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Save changes
-          </Button>
         </div>
       </div>
     </AppShell>
