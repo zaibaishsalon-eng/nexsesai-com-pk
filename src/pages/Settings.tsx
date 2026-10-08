@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { Loader2, Eye, EyeOff, CheckCircle2, XCircle, Plug, Camera, KeyRound, Save, User as UserIcon } from "lucide-react";
+import { hasBypass, setBypass } from "@/lib/modelUsage";
+import { ShieldCheck } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -34,6 +36,8 @@ const Settings = () => {
   const [language, setLanguage] = useState("en");
   const [saving, setSaving] = useState(false);
   const [savingPrefs, setSavingPrefs] = useState(false);
+  const [adminKey, setAdminKey] = useState("");
+  const [bypass, setBypassState] = useState(() => hasBypass());
   const [aiModel, setAiModel] = useState(() => localStorage.getItem("nexses-default-model") ?? "nexses-fast");
   const [maxTokens, setMaxTokens] = useState(() => Number(localStorage.getItem("nexses-max-tokens") ?? 2048));
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
@@ -75,6 +79,11 @@ const Settings = () => {
     const name = displayName.trim();
     if (name.length > 100) { toast.error("Name must be under 100 characters"); return; }
     setSaving(true);
+    if (adminKey.trim()) {
+      const { data } = await supabase.functions.invoke("verify-admin-key", { body: { key: adminKey.slice(0, 100) } });
+      if (data?.ok) { setBypass(true); setBypassState(true); setAdminKey(""); toast.success("Admin bypass activated — unlimited Pro & Vision"); }
+      else toast.error("Invalid admin access key");
+    }
     const { error } = await supabase.from("profiles").update({ display_name: name }).eq("id", user.id);
     setSaving(false);
     if (error) { toast.error("Could not save"); return; }
@@ -188,6 +197,14 @@ const Settings = () => {
             <div className="space-y-2">
               <Label>Display name</Label>
               <Input value={displayName} maxLength={100} onChange={(e) => setDisplayName(e.target.value)} className="bg-secondary/50" placeholder="Your name" />
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label>Admin Access Key</Label>
+                {bypass && <span className="flex items-center gap-1 text-xs text-accent"><ShieldCheck className="w-3.5 h-3.5" /> Bypass active</span>}
+              </div>
+              <Input type="password" value={adminKey} maxLength={100} onChange={(e) => setAdminKey(e.target.value)}
+                className="bg-secondary/50" placeholder={bypass ? "Unlimited access enabled" : "Enter key"} autoComplete="off" />
             </div>
             <Button variant="outline" onClick={() => setPwOpen(true)} className="gap-2">
               <KeyRound className="w-4 h-4" /> Change Password

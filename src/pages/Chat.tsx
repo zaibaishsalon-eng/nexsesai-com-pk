@@ -6,6 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Send, Sparkles, User, Telescope, Paperclip, X, Loader2, Mic, MicOff, Square, Copy, Check, ThumbsUp, ThumbsDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { Link } from "react-router-dom";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { canUseModel, recordUse, isLimitedModel, LIMIT_MESSAGE } from "@/lib/modelUsage";
 
 interface Msg { id?: string; role: "user" | "assistant"; content: string }
 interface Attachment { url: string; name: string }
@@ -61,6 +64,13 @@ const Chat = () => {
   const [uploading, setUploading] = useState(false);
   const [feedback, setFeedback] = useState<Record<number, "up" | "down">>({});
   const abortRef = useRef<AbortController | null>(null);
+  const [model, setModel] = useState(() => localStorage.getItem("nexses-default-model") ?? "nexses-fast");
+  const [limitHit, setLimitHit] = useState(() => !canUseModel(localStorage.getItem("nexses-default-model") ?? "nexses-fast"));
+  const chooseModel = (m: string) => {
+    setModel(m);
+    localStorage.setItem("nexses-default-model", m);
+    setLimitHit(!canUseModel(m));
+  };
   const stopGenerating = () => abortRef.current?.abort();
   const [dragOver, setDragOver] = useState(false);
   const [listening, setListening] = useState(false);
@@ -147,6 +157,8 @@ const Chat = () => {
   const send = async () => {
     const text = input.trim();
     if ((!text && attachments.length === 0) || streaming || !user) return;
+    if (!canUseModel(model)) { setLimitHit(true); toast.error(LIMIT_MESSAGE); return; }
+    recordUse(model);
     
     setInput("");
 
@@ -195,6 +207,8 @@ const Chat = () => {
         body: JSON.stringify({
           messages: newMsgs.map(({ role, content }) => ({ role, content })),
           deepSearch,
+          nexsesModel: model,
+          maxTokens: Number(localStorage.getItem("nexses-max-tokens") ?? 2048),
           attachments: sentAttachments.map((a) => a.url),
         }),
       });
@@ -355,6 +369,15 @@ const Chat = () => {
                 })}
               </div>
             )}
+            {limitHit && isLimitedModel(model) && (
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm animate-fade-in-up">
+                <span className="text-destructive font-medium">{LIMIT_MESSAGE}</span>
+                <div className="flex gap-2 shrink-0">
+                  <Button size="sm" variant="ghost" onClick={() => chooseModel("nexses-fast")}>Use Nexses-Fast</Button>
+                  <Button size="sm" asChild className="bg-gradient-primary text-primary-foreground border-0"><Link to="/pricing">View Pricing</Link></Button>
+                </div>
+              </div>
+            )}
             <div className="glass composer-glow rounded-2xl p-2 flex gap-2 items-end">
               <input ref={fileRef} type="file" multiple className="hidden"
                 onChange={(e) => e.target.files && uploadFiles(e.target.files)} />
@@ -367,6 +390,14 @@ const Chat = () => {
                 title="Deep Search uses a stronger reasoning model">
                 <Telescope className="w-4 h-4" /> Deep Search
               </Button>
+              <Select value={model} onValueChange={chooseModel}>
+                <SelectTrigger className="w-[132px] h-9 shrink-0 bg-transparent border-border/60 text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="nexses-fast">Nexses-Fast</SelectItem>
+                  <SelectItem value="nexses-pro">Nexses-Pro</SelectItem>
+                  <SelectItem value="nexses-vision">Nexses-Vision</SelectItem>
+                </SelectContent>
+              </Select>
               <Textarea value={input} onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
                 placeholder={listening ? "Listening…" : deepSearch ? "Ask deeply…" : "Message Nexses…"} rows={1}
