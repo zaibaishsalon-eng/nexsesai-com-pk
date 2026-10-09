@@ -31,6 +31,16 @@ const faqs = [
   { q: "How do I cancel?", a: "Cancel any time from your settings. No questions, no friction." },
 ];
 
+const credits = [
+  { label: "Founder & Creator", value: "Ameer Ali Sajid", lead: true },
+  { label: "Launch Date", value: "8 May 2026", lead: false },
+  { label: "Development Team", value: "Sky Aid", lead: false },
+  { label: "Project Director", value: "Sajid Ali", lead: false },
+  { label: "Co-Powered By", value: "Sajid Ali", lead: false },
+  { label: "Lead UI/UX Artist", value: "Ameera", lead: false },
+];
+
+
 const TypingDemo = () => {
   const messages = [
     { role: "user", text: "What can you help me build today?" },
