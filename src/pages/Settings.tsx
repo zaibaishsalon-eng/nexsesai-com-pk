@@ -12,12 +12,8 @@ import { hasBypass, setBypass } from "@/lib/modelUsage";
 import { ShieldCheck } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-
-const applyTheme = (t: string) => {
-  const dark = t === "system" ? window.matchMedia("(prefers-color-scheme: dark)").matches : t !== "light";
-  document.documentElement.classList.toggle("dark", dark);
-  document.documentElement.classList.toggle("light", !dark);
-};
+import { useTheme } from "@/components/ThemeProvider";
+import { THEMES, THEME_STORAGE_KEY } from "@/lib/themes";
 
 const SaveBar = ({ onClick, loading, disabled }: { onClick: () => void; loading: boolean; disabled?: boolean }) => (
   <div className="flex justify-end pt-4 border-t border-border/60">
@@ -32,7 +28,7 @@ const SaveBar = ({ onClick, loading, disabled }: { onClick: () => void; loading:
 const Settings = () => {
   const { user } = useAuth();
   const [displayName, setDisplayName] = useState("");
-  const [theme, setTheme] = useState("dark");
+  const { theme, setTheme } = useTheme();
   const [language, setLanguage] = useState("en");
   const [saving, setSaving] = useState(false);
   const [savingPrefs, setSavingPrefs] = useState(false);
@@ -60,9 +56,8 @@ const Settings = () => {
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle().then(({ data }) => {
       if (data) {
         setDisplayName(data.display_name ?? "");
-        setTheme(data.theme);
+        if (!localStorage.getItem(THEME_STORAGE_KEY)) setTheme(data.theme);
         setLanguage(data.language);
-        applyTheme(data.theme);
         if (data.avatar_url) {
           supabase.storage.from("user-images").createSignedUrl(data.avatar_url, 3600)
             .then(({ data: u }) => u && setAvatarUrl(u.signedUrl));
@@ -98,7 +93,6 @@ const Settings = () => {
     localStorage.setItem("nexses-max-tokens", String(maxTokens));
     setSavingPrefs(false);
     if (error) { toast.error("Could not save"); return; }
-    applyTheme(theme);
     toast.success("Preferences saved");
   };
 
@@ -232,13 +226,11 @@ const Settings = () => {
           <div className="glass-strong rounded-2xl p-6 space-y-5">
             <h2 className="font-display text-lg font-semibold">Preferences</h2>
             <div className="space-y-2">
-              <Label>Theme</Label>
+              <Label htmlFor="theme-selector">Theme</Label>
               <Select value={theme} onValueChange={setTheme}>
-                <SelectTrigger className="bg-secondary/50"><SelectValue /></SelectTrigger>
+                <SelectTrigger id="theme-selector" className="bg-secondary/50"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="dark">Dark</SelectItem>
-                  <SelectItem value="light">Light</SelectItem>
-                  <SelectItem value="system">System</SelectItem>
+                  {THEMES.map((option) => <SelectItem key={option.id} value={option.id}>{option.label}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
