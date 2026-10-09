@@ -31,6 +31,16 @@ const faqs = [
   { q: "How do I cancel?", a: "Cancel any time from your settings. No questions, no friction." },
 ];
 
+const credits = [
+  { label: "Founder & Creator", value: "Ameer Ali Sajid", lead: true },
+  { label: "Launch Date", value: "8 May 2026", lead: false },
+  { label: "Development Team", value: "Sky Aid", lead: false },
+  { label: "Project Director", value: "Sajid Ali", lead: false },
+  { label: "Co-Powered By", value: "Sajid Ali", lead: false },
+  { label: "Lead UI/UX Artist", value: "Ameera", lead: false },
+];
+
+
 const TypingDemo = () => {
   const messages = [
     { role: "user", text: "What can you help me build today?" },
@@ -280,19 +290,14 @@ const Index = () => {
             <DialogTitle className="font-display text-2xl text-gradient">Credits</DialogTitle>
           </DialogHeader>
           <div className="space-y-3 text-sm pt-2">
-            <div>
-              <div className="text-xs uppercase tracking-widest text-accent mb-1">Website Creator</div>
-              <div className="font-medium text-base">Ameer Ali Sajid</div>
-            </div>
-            <div>
-              <div className="text-xs uppercase tracking-widest text-accent mb-1">Created</div>
-              <div className="font-medium">8 May 2026</div>
-            </div>
-            <div>
-              <div className="text-xs uppercase tracking-widest text-accent mb-1">Co-Powered By</div>
-              <div className="font-medium">Sajid Ali</div>
-            </div>
+            {credits.map((c) => (
+              <div key={c.label}>
+                <div className="text-xs uppercase tracking-widest text-accent mb-1">{c.label}</div>
+                <div className={`font-medium ${c.lead ? "text-base" : ""}`}>{c.value}</div>
+              </div>
+            ))}
           </div>
+
         </DialogContent>
       </Dialog>
 
