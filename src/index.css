@@ -51,6 +51,11 @@
     /* Glass */
     --glass-bg: hsl(232 28% 11% / 0.55);
     --glass-border: hsl(220 30% 96% / 0.08);
+    --glass-strong-bg: hsl(232 28% 11% / 0.75);
+    --glass-strong-border: hsl(220 30% 96% / 0.1);
+    --live-one: 150 85% 55%;
+    --live-two: 190 100% 60%;
+    --live-three: 280 90% 70%;
 
     --transition-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -77,6 +82,40 @@
     --secondary-foreground: 232 40% 8%;
     --glass-bg: hsl(0 0% 100% / 0.6);
     --glass-border: hsl(232 40% 8% / 0.08);
+    --glass-strong-bg: hsl(0 0% 100% / 0.92);
+    --glass-strong-border: hsl(232 40% 8% / 0.12);
+    --popover: 0 0% 100%;
+    --popover-foreground: 232 40% 8%;
+    --primary-foreground: 0 0% 100%;
+    --accent-foreground: 232 40% 8%;
+    --gradient-glow: none;
+  }
+
+  :root[data-theme="midnight-blue"] { --background: 220 50% 7%; --primary: 215 90% 65%; --accent: 190 80% 65%; --secondary: 220 35% 15%; --card: 220 40% 10%; }
+  :root[data-theme="forest"] { --background: 155 30% 6%; --primary: 150 60% 55%; --accent: 80 65% 65%; --secondary: 155 22% 14%; --card: 155 25% 9%; }
+  :root[data-theme="sunset"] { --background: 345 25% 7%; --primary: 15 90% 65%; --accent: 340 85% 70%; --secondary: 345 22% 15%; --card: 345 25% 10%; }
+  :root[data-theme="lavender"] { --background: 260 22% 9%; --primary: 265 70% 75%; --accent: 325 65% 75%; --secondary: 260 22% 17%; --card: 260 22% 12%; }
+  :root[data-theme="vampire"] { --background: 0 15% 5%; --primary: 350 85% 60%; --accent: 35 65% 65%; --secondary: 350 20% 13%; --card: 350 20% 8%; }
+  :root[data-theme="watch-dogs"] { --background: 0 0% 1%; --primary: 145 85% 55%; --accent: 155 90% 65%; --secondary: 150 12% 10%; --card: 150 12% 6%; --live-one: 145 85% 55%; }
+  :root[data-theme="cyber-hacker"] { --background: 230 25% 4%; --primary: 190 95% 60%; --accent: 325 95% 65%; --secondary: 230 22% 12%; --card: 230 22% 7%; --live-one: 190 95% 60%; --live-two: 325 95% 65%; }
+  :root[data-theme="space-nebula"] { --background: 250 30% 4%; --primary: 270 80% 70%; --accent: 210 95% 70%; --secondary: 250 22% 12%; --card: 250 22% 7%; --live-one: 270 80% 75%; --live-two: 210 95% 75%; --live-three: 220 25% 95%; }
+  :root[data-theme="neon-waves"] { --background: 235 25% 4%; --primary: 185 95% 60%; --accent: 320 85% 70%; --secondary: 235 22% 12%; --card: 235 22% 7%; --live-one: 185 95% 65%; --live-two: 320 85% 70%; --live-three: 265 90% 75%; }
+
+  :root[data-theme]:not([data-theme="dark"]):not([data-theme="light"]):not([data-theme="system"]) {
+    --muted: var(--card);
+    --border: var(--secondary);
+    --input: var(--secondary);
+    --popover: var(--card);
+    --ring: var(--primary);
+    --primary-glow: var(--accent);
+    --glass-bg: hsl(var(--card) / 0.78);
+    --glass-strong-bg: hsl(var(--card) / 0.9);
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+    --gradient-text: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+    --gradient-border: linear-gradient(135deg, hsl(var(--primary) / 0.6), hsl(var(--accent) / 0.4));
+    --gradient-glow: none;
+    --shadow-glow: 0 0 60px hsl(var(--primary) / 0.25);
+    --shadow-glow-cyan: 0 0 50px hsl(var(--accent) / 0.2);
   }
 }
 
@@ -100,6 +139,19 @@
     z-index: 0;
   }
   #root { position: relative; z-index: 1; }
+  .live-theme-background {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    contain: strict;
+  }
+  :root:is([data-theme="watch-dogs"], [data-theme="cyber-hacker"], [data-theme="space-nebula"], [data-theme="neon-waves"]) body::before { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
 
   /* Scrollbar */
   ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -121,9 +173,9 @@
     border: 1px solid var(--glass-border);
   }
   .glass-strong {
-    background: hsl(232 28% 11% / 0.75);
+    background: var(--glass-strong-bg);
     backdrop-filter: blur(28px) saturate(160%);
-    border: 1px solid hsl(220 30% 96% / 0.1);
+    border: 1px solid var(--glass-strong-border);
   }
   .text-gradient {
     background: var(--gradient-text);
