@@ -1,4 +1,4 @@
 # Theme upgrade
-- [ ] Centralize persistent theme selection and system appearance.
-- [ ] Add four lightweight live backgrounds and preserve eight static choices.
-- [ ] Verify theme rules and application rendering.
+- [x] Centralize persistent theme selection and system appearance.
+- [x] Add four lightweight live backgrounds and preserve eight static choices.
+- [x] Verify theme rules and application rendering.
