@@ -8,7 +8,9 @@ import { Send, Sparkles, User, Telescope, Paperclip, X, Loader2, Mic, MicOff, Sq
 import { useAuth } from "@/hooks/useAuth";
 import { Link } from "react-router-dom";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { canUseModel, recordUse, isLimitedModel, LIMIT_MESSAGE } from "@/lib/modelUsage";
+import { canUseModel, recordUse, isLimitedModel, LIMIT_MESSAGE, hasBypass, getAdminKey } from "@/lib/modelUsage";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Lock } from "lucide-react";
 
 interface Msg { id?: string; role: "user" | "assistant"; content: string }
 interface Attachment { url: string; name: string }
@@ -66,7 +68,19 @@ const Chat = () => {
   const abortRef = useRef<AbortController | null>(null);
   const [model, setModel] = useState(() => localStorage.getItem("nexses-default-model") ?? "nexses-fast");
   const [limitHit, setLimitHit] = useState(() => !canUseModel(localStorage.getItem("nexses-default-model") ?? "nexses-fast"));
+  const [plan, setPlan] = useState<string>("free");
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const proLocked = plan === "free" && !hasBypass();
+  useEffect(() => {
+    if (!user) return;
+    supabase.from("profiles").select("plan").eq("id", user.id).maybeSingle()
+      .then(({ data }) => setPlan(data?.plan ?? "free"));
+  }, [user]);
+  useEffect(() => {
+    if (proLocked && isLimitedModel(model)) setModel("nexses-fast");
+  }, [proLocked, model]);
   const chooseModel = (m: string) => {
+    if (proLocked && isLimitedModel(m)) { setUpgradeOpen(true); return; }
     setModel(m);
     localStorage.setItem("nexses-default-model", m);
     setLimitHit(!canUseModel(m));
@@ -208,13 +222,17 @@ const Chat = () => {
           messages: newMsgs.map(({ role, content }) => ({ role, content })),
           deepSearch,
           nexsesModel: model,
+          adminKey: getAdminKey(),
           maxTokens: Number(localStorage.getItem("nexses-max-tokens") ?? 2048),
           attachments: sentAttachments.map((a) => a.url),
         }),
       });
 
       if (!resp.ok || !resp.body) {
-        if (resp.status === 429) toast.error("Rate limit reached. Try again shortly.");
+        const errBody = await resp.json().catch(() => null) as { error?: string; code?: string } | null;
+        if (errBody?.code === "pro_required") setUpgradeOpen(true);
+        if (errBody?.error && (resp.status === 403 || errBody.code === "daily_limit")) toast.error(errBody.error);
+        else if (resp.status === 429) toast.error("Rate limit reached. Try again shortly.");
         else if (resp.status === 402) toast.error("AI credits exhausted.");
         else toast.error("Failed to get response");
         setStreaming(false);
@@ -385,7 +403,7 @@ const Chat = () => {
                 size="icon" variant="ghost" className="shrink-0 btn-glow-hover" title="Attach (1 KB–50 MB)">
                 {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Paperclip className="w-4 h-4" />}
               </Button>
-              <Button onClick={() => setDeepSearch((v) => !v)} size="sm" variant={deepSearch ? "default" : "ghost"}
+              <Button onClick={() => (proLocked && !deepSearch ? setUpgradeOpen(true) : setDeepSearch((v) => !v))} size="sm" variant={deepSearch ? "default" : "ghost"}
                 className={`shrink-0 gap-1.5 deep-toggle ${deepSearch ? "deep-toggle-on" : ""}`}
                 title="Deep Search uses a stronger reasoning model">
                 <Telescope className="w-4 h-4" /> Deep Search
@@ -394,10 +412,22 @@ const Chat = () => {
                 <SelectTrigger className="w-[132px] h-9 shrink-0 bg-transparent border-border/60 text-xs"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="nexses-fast">Nexses-Fast</SelectItem>
-                  <SelectItem value="nexses-pro">Nexses-Pro</SelectItem>
-                  <SelectItem value="nexses-vision">Nexses-Vision</SelectItem>
+                  <SelectItem value="nexses-pro">{proLocked && <Lock className="w-3 h-3 inline mr-1" />}Nexses-Pro</SelectItem>
+                  <SelectItem value="nexses-vision">{proLocked && <Lock className="w-3 h-3 inline mr-1" />}Nexses-Vision</SelectItem>
                 </SelectContent>
               </Select>
+              <Dialog open={upgradeOpen} onOpenChange={setUpgradeOpen}>
+                <DialogContent className="glass">
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2"><Lock className="w-4 h-4" /> Upgrade to Pro</DialogTitle>
+                    <DialogDescription>Nexses-Pro, Nexses-Vision and Deep Search are for Pro users. Free accounts get Nexses-Fast with 50 messages and 10 images per day.</DialogDescription>
+                  </DialogHeader>
+                  <div className="flex justify-end gap-2">
+                    <Button variant="ghost" onClick={() => setUpgradeOpen(false)}>Maybe later</Button>
+                    <Button asChild className="bg-gradient-primary text-primary-foreground border-0"><Link to="/pricing">View Pricing</Link></Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
               <Textarea value={input} onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
                 placeholder={listening ? "Listening…" : deepSearch ? "Ask deeply…" : "Message Nexses…"} rows={1}

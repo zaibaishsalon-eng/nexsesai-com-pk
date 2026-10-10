@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { getAdminKey } from "@/lib/modelUsage";
 import { Loader2, Sparkles, Download, ImageIcon, Upload, Wand2, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useCredits } from "@/hooks/useCredits";
@@ -54,7 +55,7 @@ const Images = () => {
     if (!(await spend())) return;
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("generate-image", { body: { prompt: p, style } });
+      const { data, error } = await supabase.functions.invoke("generate-image", { body: { prompt: p, style, adminKey: getAdminKey() } });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
       const url = (data as any).image_url as string;

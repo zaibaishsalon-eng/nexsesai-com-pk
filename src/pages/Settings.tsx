@@ -76,7 +76,7 @@ const Settings = () => {
     setSaving(true);
     if (adminKey.trim()) {
       const { data } = await supabase.functions.invoke("verify-admin-key", { body: { key: adminKey.slice(0, 100) } });
-      if (data?.ok) { setBypass(true); setBypassState(true); setAdminKey(""); toast.success("Admin bypass activated — unlimited Pro & Vision"); }
+      if (data?.ok) { setBypass(true, adminKey.trim()); setBypassState(true); setAdminKey(""); toast.success("Admin bypass activated — unlimited Pro & Vision"); }
       else toast.error("Invalid admin access key");
     }
     const { error } = await supabase.from("profiles").update({ display_name: name }).eq("id", user.id);
