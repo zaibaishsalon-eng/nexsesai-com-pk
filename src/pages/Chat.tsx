@@ -8,7 +8,9 @@ import { Send, Sparkles, User, Telescope, Paperclip, X, Loader2, Mic, MicOff, Sq
 import { useAuth } from "@/hooks/useAuth";
 import { Link } from "react-router-dom";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { canUseModel, recordUse, isLimitedModel, LIMIT_MESSAGE } from "@/lib/modelUsage";
+import { canUseModel, recordUse, isLimitedModel, LIMIT_MESSAGE, hasBypass, getAdminKey } from "@/lib/modelUsage";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Lock } from "lucide-react";
 
 interface Msg { id?: string; role: "user" | "assistant"; content: string }
 interface Attachment { url: string; name: string }
@@ -66,7 +68,19 @@ const Chat = () => {
   const abortRef = useRef<AbortController | null>(null);
   const [model, setModel] = useState(() => localStorage.getItem("nexses-default-model") ?? "nexses-fast");
   const [limitHit, setLimitHit] = useState(() => !canUseModel(localStorage.getItem("nexses-default-model") ?? "nexses-fast"));
+  const [plan, setPlan] = useState<string>("free");
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const proLocked = plan === "free" && !hasBypass();
+  useEffect(() => {
+    if (!user) return;
+    supabase.from("profiles").select("plan").eq("id", user.id).maybeSingle()
+      .then(({ data }) => setPlan(data?.plan ?? "free"));
+  }, [user]);
+  useEffect(() => {
+    if (proLocked && isLimitedModel(model)) setModel("nexses-fast");
+  }, [proLocked, model]);
   const chooseModel = (m: string) => {
+    if (proLocked && isLimitedModel(m)) { setUpgradeOpen(true); return; }
     setModel(m);
     localStorage.setItem("nexses-default-model", m);
     setLimitHit(!canUseModel(m));
