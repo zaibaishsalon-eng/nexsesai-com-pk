@@ -1,5 +1,6 @@
 // Streaming chat with Lovable AI
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { enforceUsage } from "../_shared/usage.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -46,7 +47,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { messages, deepSearch, nexsesModel, maxTokens } = await req.json();
+    const { messages, deepSearch, nexsesModel, maxTokens, adminKey } = await req.json();
     const MODEL_MAP: Record<string, string> = {
       "nexses-fast": "google/gemini-3-flash-preview",
       "nexses-pro": "google/gemini-2.5-pro",
@@ -83,6 +84,14 @@ Deno.serve(async (req) => {
         });
       }
       cleanMessages.push({ role, content });
+    }
+
+    // Enforce plan, model restrictions and daily limits before calling the AI.
+    const usage = await enforceUsage(user.id, "chat", { adminKey, model: nexsesModel, deepSearch: !!deepSearch });
+    if (!usage.ok) {
+      return new Response(JSON.stringify({ error: usage.error, code: usage.code }), {
+        status: usage.status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
