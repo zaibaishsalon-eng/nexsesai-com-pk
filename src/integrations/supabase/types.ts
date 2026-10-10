@@ -148,45 +148,54 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          chat_count: number
           created_at: string
           credits: number
           credits_reset_at: string
           display_name: string | null
           id: string
+          image_count: number
           language: string
           last_login_date: string | null
           plan: string
           plan_updated_at: string
           theme: string
           updated_at: string
+          usage_date: string
         }
         Insert: {
           avatar_url?: string | null
+          chat_count?: number
           created_at?: string
           credits?: number
           credits_reset_at?: string
           display_name?: string | null
           id: string
+          image_count?: number
           language?: string
           last_login_date?: string | null
           plan?: string
           plan_updated_at?: string
           theme?: string
           updated_at?: string
+          usage_date?: string
         }
         Update: {
           avatar_url?: string | null
+          chat_count?: number
           created_at?: string
           credits?: number
           credits_reset_at?: string
           display_name?: string | null
           id?: string
+          image_count?: number
           language?: string
           last_login_date?: string | null
           plan?: string
           plan_updated_at?: string
           theme?: string
           updated_at?: string
+          usage_date?: string
         }
         Relationships: []
       }
@@ -224,6 +233,10 @@ export type Database = {
         }[]
       }
       consume_credit: { Args: never; Returns: number }
+      consume_daily_usage: {
+        Args: { _kind: string; _limit: number; _user: string }
+        Returns: number
+      }
       reset_daily_credits: { Args: never; Returns: undefined }
     }
     Enums: {
