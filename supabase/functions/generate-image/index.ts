@@ -1,5 +1,6 @@
 // Generate image with Lovable AI (Nano Banana)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { enforceUsage } from "../_shared/usage.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -38,6 +39,12 @@ Deno.serve(async (req) => {
     if (style !== undefined && (typeof style !== "string" || style.length > 50)) {
       return new Response(JSON.stringify({ error: "Invalid style" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const usage = await enforceUsage(user.id, "image", { adminKey: (await req.clone().json().catch(() => ({})))?.adminKey });
+    if (!usage.ok) {
+      return new Response(JSON.stringify({ error: usage.error, code: usage.code }), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
