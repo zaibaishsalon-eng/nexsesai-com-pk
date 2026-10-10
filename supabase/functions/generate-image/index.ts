@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { prompt, style } = await req.json();
+    const { prompt, style, adminKey } = await req.json();
     if (!prompt || typeof prompt !== "string" || prompt.length > 1000) {
       return new Response(JSON.stringify({ error: "Invalid prompt" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    const usage = await enforceUsage(user.id, "image", { adminKey: (await req.clone().json().catch(() => ({})))?.adminKey });
+    const usage = await enforceUsage(user.id, "image", { adminKey });
     if (!usage.ok) {
       return new Response(JSON.stringify({ error: usage.error, code: usage.code }), {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
