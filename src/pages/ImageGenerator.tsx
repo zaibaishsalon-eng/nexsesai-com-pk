@@ -11,6 +11,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { getAdminKey } from "@/lib/modelUsage";
 import { PromptEnhancer, EnhancingOverlay } from "@/components/PromptEnhancer";
 
 const RATIOS = [
@@ -58,6 +60,8 @@ const ImageGenerator = () => {
     inFlight.current = true;
     setLoading(true);
     try {
+      const { data: quota, error: qErr } = await supabase.functions.invoke("image-quota", { body: { adminKey: getAdminKey() } });
+      if (qErr || !quota?.ok) throw new Error(quota?.error ?? "Could not check your daily image limit.");
       const fullPrompt = style === "None"
         ? prompt.trim()
         : `${prompt.trim()}. Style: ${style}, highly detailed, professional quality.`;
