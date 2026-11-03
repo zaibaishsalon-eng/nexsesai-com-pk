@@ -155,6 +155,8 @@ export type Database = {
           display_name: string | null
           id: string
           image_count: number
+          image_month_count: number
+          image_month_date: string
           language: string
           last_login_date: string | null
           plan: string
@@ -172,6 +174,8 @@ export type Database = {
           display_name?: string | null
           id: string
           image_count?: number
+          image_month_count?: number
+          image_month_date?: string
           language?: string
           last_login_date?: string | null
           plan?: string
@@ -189,6 +193,8 @@ export type Database = {
           display_name?: string | null
           id?: string
           image_count?: number
+          image_month_count?: number
+          image_month_date?: string
           language?: string
           last_login_date?: string | null
           plan?: string
@@ -199,20 +205,41 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_secrets: {
         Row: {
+          byok_api_key: string | null
           hf_api_token: string | null
           replicate_api_token: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          byok_api_key?: string | null
           hf_api_token?: string | null
           replicate_api_token?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          byok_api_key?: string | null
           hf_api_token?: string | null
           replicate_api_token?: string | null
           updated_at?: string
@@ -237,10 +264,18 @@ export type Database = {
         Args: { _kind: string; _limit: number; _user: string }
         Returns: number
       }
+      consume_image_quota: { Args: { _user: string }; Returns: number }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       reset_daily_credits: { Args: never; Returns: undefined }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -367,6 +402,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const

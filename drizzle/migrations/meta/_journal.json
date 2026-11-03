@@ -8,6 +8,13 @@
       "when": 1791633902003,
       "tag": "0000_daily_usage_counters",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793710884995,
+      "tag": "0001_nexses_retention_quotas",
+      "breakpoints": true
     }
   ]
 }
