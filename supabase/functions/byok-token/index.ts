@@ -17,19 +17,22 @@ Deno.serve(async (req) => {
   if (authError || !user) return json({ error: "Unauthorized" }, 401);
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-  if (req.method === "GET") {
+  let body: { action?: string; apiKey?: unknown } = {};
+  try { body = await req.json(); } catch { /* empty body = status */ }
+  const action = body?.action ?? "status";
+
+  if (action === "status") {
     const { data } = await admin.from("user_secrets").select("byok_api_key").eq("user_id", user.id).maybeSingle();
     const key = data?.byok_api_key as string | null | undefined;
     return json({ hasKey: !!key, mask: key ? mask(key) : null });
   }
 
-  if (req.method === "POST") {
-    let apiKey: unknown;
-    try { apiKey = (await req.json())?.apiKey; } catch { return json({ ok: false, error: "Invalid request" }, 400); }
-    if (typeof apiKey !== "string" || apiKey.trim().length < 20 || apiKey.trim().length > 250) {
+  if (action === "save") {
+    const raw = body?.apiKey;
+    if (typeof raw !== "string" || raw.trim().length < 20 || raw.trim().length > 250) {
       return json({ ok: false, error: "That doesn't look like a valid API key." });
     }
-    const trimmed = apiKey.trim();
+    const trimmed = raw.trim();
     // Validate the key with the provider before storing it.
     try {
       const r = await fetch("https://api.openai.com/v1/models", {
@@ -48,11 +51,11 @@ Deno.serve(async (req) => {
     return json({ ok: true, mask: mask(trimmed) });
   }
 
-  if (req.method === "DELETE") {
+  if (action === "remove") {
     const { error } = await admin.from("user_secrets").update({ byok_api_key: null }).eq("user_id", user.id);
     if (error) return json({ ok: false, error: "Could not remove the key." }, 500);
     return json({ ok: true });
   }
 
-  return json({ error: "Method not allowed" }, 405);
+  return json({ ok: false, error: "Unknown action" }, 400);
 });

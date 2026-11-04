@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
-import { Sparkles, Loader2, Download, Wand2 } from "lucide-react";
+import { Sparkles, Loader2, Download, Wand2, Lock } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -51,6 +53,7 @@ const ImageGenerator = () => {
   const [loading, setLoading] = useState(false);
   const [enhancing, setEnhancing] = useState(false);
   const [gallery, setGallery] = useState<string[]>([]);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
   const inFlight = useRef(false);
 
   const generate = async () => {
@@ -61,7 +64,10 @@ const ImageGenerator = () => {
     setLoading(true);
     try {
       const { data: quota, error: qErr } = await supabase.functions.invoke("image-quota", { body: { adminKey: getAdminKey() } });
-      if (qErr || !quota?.ok) throw new Error(quota?.error ?? "Could not check your daily image limit.");
+      if (qErr || !quota?.ok) {
+        if (quota?.code === "daily_limit" || quota?.code === "monthly_limit") setUpgradeOpen(true);
+        throw new Error(quota?.error ?? "Could not check your image limit.");
+      }
       const fullPrompt = style === "None"
         ? prompt.trim()
         : `${prompt.trim()}. Style: ${style}, highly detailed, professional quality.`;
@@ -70,6 +76,7 @@ const ImageGenerator = () => {
       await loadImage(url);
       setGallery((g) => [url, ...g]);
       toast.success("Image ready");
+      window.dispatchEvent(new Event("nexses-usage-updated"));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Image generation failed.");
     } finally {
@@ -179,6 +186,21 @@ const ImageGenerator = () => {
           )}
         </div>
       </div>
+
+      <Dialog open={upgradeOpen} onOpenChange={setUpgradeOpen}>
+        <DialogContent className="glass">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Lock className="w-4 h-4" /> Image limit reached</DialogTitle>
+            <DialogDescription>
+              You've used all your image generations for this period. Pro includes unlimited chat and 500 images per month — or add your own API key in Settings for unlimited use.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setUpgradeOpen(false)}>Maybe later</Button>
+            <Button asChild className="bg-gradient-primary text-primary-foreground border-0"><Link to="/pricing">View Pricing</Link></Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 };

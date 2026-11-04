@@ -7,5 +7,13 @@
 - [x] List founder, launch date, team, director, co-power, and UI/UX artist.
 - [x] Verify the dialog renders all six entries.
 
+# Retention & monetization
+- [x] Chat history sidebar: rename, delete, search (verified in preview).
+- [x] Copy / Export Markdown / Export PDF buttons on every AI response (verified).
+- [x] BYOK modal in Settings with server-side key validation (`byok-token`), limits bypass.
+- [x] Live usage progress bars in sidebar (free: 50 chat / 10 images daily; Pro: 500 images monthly).
+- [x] Server quota: free 50 chat + 10 images/day, Pro unlimited chat + 500 images/month, model lock 403, admin key + admin role + BYOK bypass.
+- [x] Upgrade modal on daily/monthly image limit hit (Image Generator).
+
 # Release
-- [ ] Publish so the SEO, sitemap, chat, settings, theme, and credits changes reach the live site.
+- [ ] Publish so the SEO, sitemap, chat, settings, theme, credits, and quota changes reach the live site.
