@@ -48,6 +48,10 @@ const Settings = () => {
   const [savingToken, setSavingToken] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [byokOpen, setByokOpen] = useState(false);
+  const [byokKey, setByokKey] = useState("");
+  const [byokMask, setByokMask] = useState<string | null>(null);
+  const [savingByok, setSavingByok] = useState(false);
 
   const maskToken = (t: string) => (t.length <= 8 ? "••••" : `${t.slice(0, 4)}••••${t.slice(-4)}`);
 
@@ -66,6 +70,9 @@ const Settings = () => {
     });
     supabase.functions.invoke("get-replicate-token-status").then(({ data }) => {
       if (data?.hasToken && data.mask) setSavedTokenMask(data.mask);
+    });
+    supabase.functions.invoke("byok-token", { body: { action: "status" } }).then(({ data }) => {
+      if (data?.hasKey) { setByokMask(data.mask); setByok(true); }
     });
   }, [user]);
 
@@ -160,6 +167,28 @@ const Settings = () => {
     toast.success("Token removed");
   };
 
+  const saveByok = async () => {
+    const key = byokKey.trim();
+    if (!key) { toast.error("Paste your API key first"); return; }
+    setSavingByok(true);
+    const { data, error } = await supabase.functions.invoke("byok-token", { body: { action: "save", apiKey: key } });
+    setSavingByok(false);
+    if (error || !data?.ok) { toast.error(data?.error || "Could not save the key"); return; }
+    setByokMask(data.mask);
+    setByok(true);
+    setByokKey("");
+    setByokOpen(false);
+    toast.success("Personal key connected — limits removed");
+  };
+
+  const removeByok = async () => {
+    const { data, error } = await supabase.functions.invoke("byok-token", { body: { action: "remove" } });
+    if (error || !data?.ok) { toast.error("Could not remove the key"); return; }
+    setByokMask(null);
+    setByok(false);
+    toast.success("Personal key removed");
+  };
+
 
   return (
     <AppShell>
@@ -223,6 +252,29 @@ const Settings = () => {
             </DialogContent>
           </Dialog>
 
+          <Dialog open={byokOpen} onOpenChange={setByokOpen}>
+            <DialogContent className="glass">
+              <DialogHeader>
+                <DialogTitle>Bring Your Own Key</DialogTitle>
+                <DialogDescription>
+                  Paste an OpenAI-compatible API key. It is verified with the provider before saving; once connected, all daily and monthly limits are removed and Pro models unlock.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-2">
+                <Label>Personal API key</Label>
+                <Input type="password" value={byokKey} onChange={(e) => setByokKey(e.target.value)}
+                  placeholder="sk-…" autoComplete="off" spellCheck={false} className="bg-secondary/50 font-mono" />
+              </div>
+              <DialogFooter className="gap-2">
+                <Button variant="ghost" onClick={() => setByokOpen(false)}>Cancel</Button>
+                <Button onClick={saveByok} disabled={savingByok || !byokKey.trim()}
+                  className="bg-gradient-primary text-primary-foreground border-0">
+                  {savingByok && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Connect key
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
           <div className="glass-strong rounded-2xl p-6 space-y-5">
             <h2 className="font-display text-lg font-semibold">Preferences</h2>
             <div className="space-y-2">
@@ -265,6 +317,34 @@ const Settings = () => {
               <div className="flex justify-between text-xs text-muted-foreground"><span>256</span><span>8,192</span></div>
             </div>
             <SaveBar onClick={savePrefs} loading={savingPrefs} />
+          </div>
+
+          <div className="glass-strong rounded-2xl p-6 space-y-5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="font-display text-lg font-semibold">Bring Your Own Key</h2>
+                <p className="text-sm text-muted-foreground">Connect your personal API key to remove all usage limits and unlock Pro models</p>
+              </div>
+              {byokMask && (
+                <span className="text-xs px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
+                  Connected
+                </span>
+              )}
+            </div>
+
+            {byokMask ? (
+              <div className="flex items-center justify-between rounded-lg bg-secondary/40 px-3 py-2 text-sm">
+                <span className="font-mono">{byokMask}</span>
+                <Button variant="ghost" size="sm" onClick={removeByok}>Remove</Button>
+              </div>
+            ) : (
+              <Button variant="outline" onClick={() => setByokOpen(true)} className="gap-2">
+                <KeyRound className="w-4 h-4" /> Add personal API key
+              </Button>
+            )}
+            <p className="text-xs text-muted-foreground">
+              Your key is validated with the provider and stored securely on your account — it never appears in your browser or in chats.
+            </p>
           </div>
 
           <div className="glass-strong rounded-2xl p-6 space-y-5">
