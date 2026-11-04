@@ -4,11 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Send, Sparkles, User, Telescope, Paperclip, X, Loader2, Mic, MicOff, Square, Copy, Check, ThumbsUp, ThumbsDown } from "lucide-react";
+import { Send, Sparkles, User, Telescope, Paperclip, X, Loader2, Mic, MicOff, Square, Copy, Check, ThumbsUp, ThumbsDown, FileDown, FileText } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Link } from "react-router-dom";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { canUseModel, recordUse, isLimitedModel, LIMIT_MESSAGE, hasBypass, getAdminKey } from "@/lib/modelUsage";
+import { canUseModel, recordUse, isLimitedModel, LIMIT_MESSAGE, hasUnrestricted, setByok, getAdminKey } from "@/lib/modelUsage";
+import { downloadMarkdown, exportPdf } from "@/lib/exportUtils";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Lock } from "lucide-react";
 
@@ -65,16 +66,21 @@ const Chat = () => {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [uploading, setUploading] = useState(false);
   const [feedback, setFeedback] = useState<Record<number, "up" | "down">>({});
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const [model, setModel] = useState(() => localStorage.getItem("nexses-default-model") ?? "nexses-fast");
   const [limitHit, setLimitHit] = useState(() => !canUseModel(localStorage.getItem("nexses-default-model") ?? "nexses-fast"));
   const [plan, setPlan] = useState<string>("free");
   const [upgradeOpen, setUpgradeOpen] = useState(false);
-  const proLocked = plan === "free" && !hasBypass();
+  const proLocked = plan === "free" && !hasUnrestricted();
   useEffect(() => {
     if (!user) return;
     supabase.from("profiles").select("plan").eq("id", user.id).maybeSingle()
       .then(({ data }) => setPlan(data?.plan ?? "free"));
+    // A validated personal API key (BYOK) unlocks Pro models in the UI too.
+    supabase.functions.invoke("byok-token", { body: { action: "status" } })
+      .then(({ data }) => { if (data?.hasKey) setByok(true); })
+      .catch(() => {});
   }, [user]);
   useEffect(() => {
     if (proLocked && isLimitedModel(model)) setModel("nexses-fast");
@@ -231,7 +237,7 @@ const Chat = () => {
       if (!resp.ok || !resp.body) {
         const errBody = await resp.json().catch(() => null) as { error?: string; code?: string } | null;
         if (errBody?.code === "pro_required") setUpgradeOpen(true);
-        if (errBody?.error && (resp.status === 403 || errBody.code === "daily_limit")) toast.error(errBody.error);
+        if (errBody?.error && (resp.status === 403 || errBody.code === "daily_limit" || errBody.code === "monthly_limit")) toast.error(errBody.error);
         else if (resp.status === 429) toast.error("Rate limit reached. Try again shortly.");
         else if (resp.status === 402) toast.error("AI credits exhausted.");
         else toast.error("Failed to get response");
@@ -281,6 +287,8 @@ const Chat = () => {
     } finally {
       setStreaming(false);
       abortRef.current = null;
+      // Keep the sidebar usage bars in sync after every message.
+      window.dispatchEvent(new Event("nexses-usage-updated"));
     }
   };
 
@@ -346,6 +354,29 @@ const Chat = () => {
                           </button>
                         );
                       })}
+                      <button title="Copy response"
+                        onClick={async () => {
+                          await navigator.clipboard.writeText(m.content);
+                          setCopiedIdx(i);
+                          toast.success("Response copied");
+                          setTimeout(() => setCopiedIdx((c) => (c === i ? null : c)), 1500);
+                        }}
+                        className="p-1 rounded-md transition-all duration-300 hover:bg-secondary hover:text-foreground">
+                        {copiedIdx === i ? <Check className="w-3.5 h-3.5 text-accent" /> : <Copy className="w-3.5 h-3.5" />}
+                      </button>
+                      <button title="Export as Markdown"
+                        onClick={() => { downloadMarkdown(m.content, `nexses-response-${i + 1}.md`); toast.success("Markdown downloaded"); }}
+                        className="p-1 rounded-md transition-all duration-300 hover:bg-secondary hover:text-foreground">
+                        <FileDown className="w-3.5 h-3.5" />
+                      </button>
+                      <button title="Export as PDF"
+                        onClick={() => {
+                          if (exportPdf(m.content, "Nexses Response")) toast.success("Opening print view — choose “Save as PDF”");
+                          else toast.error("Allow pop-ups to export PDF");
+                        }}
+                        className="p-1 rounded-md transition-all duration-300 hover:bg-secondary hover:text-foreground">
+                        <FileText className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   )}
                 </div>
