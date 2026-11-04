@@ -8,10 +8,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { Loader2, Eye, EyeOff, CheckCircle2, XCircle, Plug, Camera, KeyRound, Save, User as UserIcon } from "lucide-react";
-import { hasBypass, setBypass } from "@/lib/modelUsage";
+import { hasBypass, setBypass, setByok } from "@/lib/modelUsage";
 import { ShieldCheck } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useTheme } from "@/components/ThemeProvider";
 import { THEMES, THEME_STORAGE_KEY } from "@/lib/themes";
 
