@@ -17,3 +17,9 @@
 
 # Release
 - [ ] Publish so the SEO, sitemap, chat, settings, theme, credits, and quota changes reach the live site.
+
+# Browser-based photo tools and BYO-key chat
+- [ ] Add Canvas photo enhancement with noise reduction, contrast stretching, sharpening, and before/after comparison.
+- [ ] Add Photo Compress with drag-and-drop upload, quality selection, size comparison, and download.
+- [ ] Add session-memory OpenAI/Gemini chat keys while preserving existing saved chat history and quota-safe fallback.
+- [ ] Test photo processing and verify the core browser flows.
