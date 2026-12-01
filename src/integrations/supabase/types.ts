@@ -22,6 +22,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -47,6 +48,7 @@ export type Database = {
           style: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -80,6 +82,7 @@ export type Database = {
           user_id: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           aspect_ratio?: string | null
           created_at?: string
@@ -119,6 +122,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           conversation_id: string
@@ -165,6 +169,7 @@ export type Database = {
           updated_at: string
           usage_date: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           chat_count?: number
@@ -211,6 +216,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -231,6 +237,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           byok_api_key?: string | null
           hf_api_token?: string | null
@@ -253,13 +260,13 @@ export type Database = {
     }
     Functions: {
       check_and_reset_credits: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           credits: number
           last_login_date: string
         }[]
       }
-      consume_credit: { Args: never; Returns: number }
+      consume_credit: { Args: Record<PropertyKey, never>; Returns: number }
       consume_daily_usage: {
         Args: { _kind: string; _limit: number; _user: string }
         Returns: number
@@ -272,7 +279,10 @@ export type Database = {
         }
         Returns: boolean
       }
-      reset_daily_credits: { Args: never; Returns: undefined }
+      reset_daily_credits: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
