@@ -162,6 +162,20 @@ export const BASE_PROMPTS: BasePrompt[] = [
     image: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80",
   },
   {
+    title: "Minimal Tech Logo Mark",
+    category: "Images",
+    model: "Gemini",
+    prompt: "Design a distinctive, scalable logo for [brand]: simple geometric mark, balanced negative space, two-color palette, clean vector edges, and a memorable silhouette.",
+    image: "",
+  },
+  {
+    title: "Diverse Founder Portrait",
+    category: "Images",
+    model: "ChatGPT",
+    prompt: "Create a natural, editorial founder portrait of a confident person in a modern workspace, authentic expression, soft window light, inclusive and professional, documentary photography.",
+    image: "",
+  },
+  {
     title: "Nexses Assistant Brief",
     category: "Text",
     model: "Nexses AI",
@@ -306,16 +320,52 @@ const VARIATIONS: Record<PromptCategory, { label: string; suffix: string }[]> = 
  * 12 base prompts x 18 variations = 216 cards, generated at runtime.
  */
 export function generatePrompts(basePrompts: BasePrompt[] = BASE_PROMPTS): PromptItem[] {
+  const logoPreview = (seed: number, title: string) => {
+    const palette = ["#46E4DC", "#FF74A8", "#B895FF", "#F5C45E", "#70D8A5", "#6CA7FF"];
+    const primary = palette[seed % palette.length];
+    const secondary = palette[(seed + 3) % palette.length];
+    const words = title.replace(/logo|brand|mark|visual|design/gi, "").trim().split(/\s+/).filter(Boolean);
+    const monogram = (words.slice(0, 2).map((word) => word[0]).join("") || "N").toUpperCase();
+    const shape = seed % 3 === 0
+      ? `<circle cx="160" cy="120" r="58" fill="none" stroke="${primary}" stroke-width="10"/><path d="M130 140 160 78l30 62-30 20z" fill="${secondary}"/>`
+      : seed % 3 === 1
+        ? `<path d="M160 60 218 94v52l-58 34-58-34V94z" fill="none" stroke="${primary}" stroke-width="10"/><path d="m132 137 28-50 28 50-28 17z" fill="${secondary}"/>`
+        : `<rect x="110" y="70" width="100" height="100" rx="25" fill="none" stroke="${primary}" stroke-width="10"/><path d="M130 145V95l30 31 30-31v50" fill="none" stroke="${secondary}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 320 200"><rect width="320" height="200" fill="#111722"/><circle cx="25" cy="25" r="110" fill="${primary}" opacity=".1"/><circle cx="295" cy="180" r="80" fill="${secondary}" opacity=".08"/><g transform="translate(0 0)">${shape}</g><text x="160" y="178" text-anchor="middle" fill="#E7EDF5" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">${monogram} · BRAND MARK</text></svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  };
+
+  const thumbnailFor = (base: BasePrompt, variation: string, seed: number) => {
+    const content = `${base.title} ${base.prompt}`;
+    if (/logo|brand|identity|brand mark/i.test(content)) return logoPreview(seed, base.title);
+
+    const tagRules: [RegExp, string][] = [
+      [/portrait|founder|person|people|human|character/i, "portrait, diverse, professional"],
+      [/car|vehicle|automotive|sports car/i, "sports car, street, automotive"],
+      [/astronaut|space|galaxy|nebula/i, "astronaut, galaxy, space"],
+      [/cabin|mountain|forest|nature/i, "mountain cabin, landscape, forest"],
+      [/market|street|cyberpunk|city/i, "night city, street market, neon"],
+      [/headphone|product|studio|commercial/i, "product photography, studio"],
+      [/code|react|typescript|python|sql|software|developer|debug/i, "developer, computer, code"],
+      [/email|blog|story|writer|social|copy|seo|text/i, "writer, notebook, desk"],
+    ];
+    const subject = tagRules.find(([pattern]) => pattern.test(content))?.[1]
+      ?? (base.category === "Images" ? "cinematic art, illustration" : base.category === "Coding" ? "computer, software, developer" : "creative writing, notebook");
+    const style = variation.toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim().replace(/\s+/g, ",");
+    return `https://loremflickr.com/800/500/${encodeURIComponent(`${subject},${style}`)}?lock=${seed}`;
+  };
+
   const items: PromptItem[] = [];
   basePrompts.forEach((base, baseIndex) => {
     VARIATIONS[base.category].forEach((variation, vIndex) => {
+      const seed = 62000 + baseIndex * VARIATIONS[base.category].length + vIndex;
       items.push({
         ...base,
         id: `${baseIndex}-${vIndex}`,
         variation: variation.label,
         title: `${base.title} — ${variation.label}`,
         prompt: `${base.prompt} ${variation.suffix}`,
-        image: STYLE_IMAGES[variation.label] ?? base.image,
+        image: thumbnailFor(base, variation.label, seed),
       });
     });
   });

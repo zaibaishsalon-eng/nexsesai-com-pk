@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Download, ImagePlus, Loader2, Sparkles, Upload, WandSparkles } from "lucide-react";
 import {
   enhancePhotoFile,
+  type EnhancementMode,
   formatBytes,
   isValidPhotoSize,
   MAX_PHOTO_BYTES,
@@ -14,6 +15,11 @@ import {
 
 const MAX_MB = MAX_PHOTO_BYTES / (1024 * 1024);
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+const ENHANCEMENT_MODES: { id: EnhancementMode; label: string; detail: string }[] = [
+  { id: "normal", label: "Normal Enhance", detail: "Light sharpening" },
+  { id: "high", label: "High Enhance", detail: "Contrast + noise cleanup" },
+  { id: "nexses", label: "Nexses Enhance", detail: "Ultra detail" },
+];
 
 const EnhancePhoto = () => {
   const [file, setFile] = useState<File | null>(null);
@@ -21,16 +27,51 @@ const EnhancePhoto = () => {
   const [enhancedUrl, setEnhancedUrl] = useState<string | null>(null);
   const [enhancedSize, setEnhancedSize] = useState<number | null>(null);
   const [comparison, setComparison] = useState(50);
+  const [mode, setMode] = useState<EnhancementMode>("high");
   const [dragOver, setDragOver] = useState(false);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const requestId = useRef(0);
 
+  const originalUrlRef = useRef<string | null>(null);
+  const enhancedUrlRef = useRef<string | null>(null);
+
   useEffect(() => () => {
     requestId.current++;
-    if (originalUrl) URL.revokeObjectURL(originalUrl);
-    if (enhancedUrl) URL.revokeObjectURL(enhancedUrl);
-  }, [originalUrl, enhancedUrl]);
+    if (originalUrlRef.current) URL.revokeObjectURL(originalUrlRef.current);
+    if (enhancedUrlRef.current) URL.revokeObjectURL(enhancedUrlRef.current);
+  }, []);
+
+  const replaceOriginalUrl = (url: string | null) => {
+    if (originalUrlRef.current) URL.revokeObjectURL(originalUrlRef.current);
+    originalUrlRef.current = url;
+    setOriginalUrl(url);
+  };
+
+  const replaceEnhancedUrl = (url: string | null) => {
+    if (enhancedUrlRef.current) URL.revokeObjectURL(enhancedUrlRef.current);
+    enhancedUrlRef.current = url;
+    setEnhancedUrl(url);
+  };
+
+  const runEnhancement = async (selected: File, selectedMode: EnhancementMode) => {
+    requestId.current++;
+    const activeRequest = requestId.current;
+    setLoading(true);
+    try {
+      const { blob } = await enhancePhotoFile(selected, selectedMode);
+      if (requestId.current !== activeRequest) return;
+      replaceEnhancedUrl(URL.createObjectURL(blob));
+      setEnhancedSize(blob.size);
+      toast.success(`${ENHANCEMENT_MODES.find((option) => option.id === selectedMode)?.label ?? "Photo"} complete`);
+    } catch (error) {
+      if (requestId.current === activeRequest) {
+        toast.error(error instanceof Error ? error.message : "Could not enhance this photo");
+      }
+    } finally {
+      if (requestId.current === activeRequest) setLoading(false);
+    }
+  };
 
   const processFile = async (selected: File) => {
     if (!ACCEPTED_TYPES.includes(selected.type)) {
@@ -41,29 +82,12 @@ const EnhancePhoto = () => {
       toast.error(`Photo size must be between ${formatBytes(MIN_PHOTO_BYTES)} and ${MAX_MB} MB`);
       return;
     }
-    requestId.current++;
-    const activeRequest = requestId.current;
-    if (originalUrl) URL.revokeObjectURL(originalUrl);
-    if (enhancedUrl) URL.revokeObjectURL(enhancedUrl);
     setFile(selected);
-    setOriginalUrl(URL.createObjectURL(selected));
-    setEnhancedUrl(null);
+    replaceOriginalUrl(URL.createObjectURL(selected));
+    replaceEnhancedUrl(null);
     setEnhancedSize(null);
     setComparison(50);
-    setLoading(true);
-    try {
-      const { blob } = await enhancePhotoFile(selected);
-      if (requestId.current !== activeRequest) return;
-      setEnhancedUrl(URL.createObjectURL(blob));
-      setEnhancedSize(blob.size);
-      toast.success("Photo enhanced in your browser");
-    } catch (error) {
-      if (requestId.current === activeRequest) {
-        toast.error(error instanceof Error ? error.message : "Could not enhance this photo");
-      }
-    } finally {
-      if (requestId.current === activeRequest) setLoading(false);
-    }
+    void runEnhancement(selected, mode);
   };
 
   return (
@@ -154,13 +178,34 @@ const EnhancePhoto = () => {
                   {!loading && !enhancedUrl && <div className="absolute inset-0 z-20 grid place-items-center text-sm text-muted-foreground">Choose a photo to compare</div>}
                 </div>
 
-                {enhancedUrl && (
-                  <div className="mx-auto flex max-w-3xl items-center gap-4">
-                    <span className="text-xs text-muted-foreground">Before</span>
-                    <Slider aria-label="Before and after comparison" min={0} max={100} step={1} value={[comparison]} onValueChange={(value) => setComparison(value[0] ?? 50)} />
-                    <span className="text-xs text-muted-foreground">After</span>
+                <div className="mx-auto max-w-3xl space-y-4">
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium">Enhancement mode</p>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label="Enhancement mode">
+                      {ENHANCEMENT_MODES.map((option) => (
+                        <Button key={option.id} type="button" variant={mode === option.id ? "default" : "outline"}
+                          onClick={() => {
+                            setMode(option.id);
+                            if (file) void runEnhancement(file, option.id);
+                          }}
+                          className={`h-auto min-h-14 flex-col items-start justify-center gap-0.5 px-3 py-2 text-left ${mode === option.id ? "bg-gradient-primary text-primary-foreground" : "bg-secondary/30"}`}>
+                          <span className="text-sm font-semibold">{option.label}</span>
+                          <span className="text-xs opacity-80">{option.detail}</span>
+                        </Button>
+                      ))}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {mode === "normal" ? "A gentle clarity pass with subtle brightness and contrast." : mode === "high" ? "Histogram contrast, noise reduction, and two sharpening passes." : "Color equalization, local contrast, and three detail passes; processing remains at the source image size."}
+                    </p>
                   </div>
-                )}
+                  {enhancedUrl && (
+                    <div className="flex items-center gap-4">
+                      <span className="text-xs text-muted-foreground">Before</span>
+                      <Slider aria-label="Before and after comparison" min={0} max={100} step={1} value={[comparison]} onValueChange={(value) => setComparison(value[0] ?? 50)} />
+                      <span className="text-xs text-muted-foreground">After</span>
+                    </div>
+                  )}
+                </div>
                 <div className="flex items-center justify-between border-t border-border/60 pt-4">
                   <p className="flex items-center gap-2 text-xs text-muted-foreground"><Sparkles className="h-3.5 w-3.5 text-primary" /> Private browser processing</p>
                   {loading && <span className="text-xs text-muted-foreground">Large photos may take a moment</span>}

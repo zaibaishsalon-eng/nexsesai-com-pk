@@ -10,6 +10,7 @@ export const COMPRESSION_QUALITY = {
 } as const;
 
 export type CompressionQuality = keyof typeof COMPRESSION_QUALITY;
+export type EnhancementMode = "normal" | "high" | "nexses";
 
 export const isValidPhotoSize = (size: number) =>
   size >= MIN_PHOTO_BYTES && size <= MAX_PHOTO_BYTES;
@@ -62,15 +63,98 @@ const percentile = (histogram: Uint32Array, count: number, fraction: number) => 
 };
 
 /** Denoises flat regions, stretches luminance contrast, then applies an unsharp mask. */
-export const enhancePixels = (source: Uint8ClampedArray, width: number, height: number) => {
+const applyUnsharpMask = (source: Uint8ClampedArray, width: number, height: number, amount: number) => {
+  const blurred = blurPixels(source, width, height);
+  const sharpened = new Uint8ClampedArray(source.length);
+  for (let index = 0; index < source.length; index += 4) {
+    sharpened[index] = source[index] + amount * (source[index] - blurred[index]);
+    sharpened[index + 1] = source[index + 1] + amount * (source[index + 1] - blurred[index + 1]);
+    sharpened[index + 2] = source[index + 2] + amount * (source[index + 2] - blurred[index + 2]);
+    sharpened[index + 3] = source[index + 3];
+  }
+  return sharpened;
+};
+
+const stretchContrast = (pixels: Uint8ClampedArray, width: number, height: number) => {
+  const histogram = new Uint32Array(256);
+  for (let index = 0; index < pixels.length; index += 4) {
+    histogram[Math.round(pixels[index] * 0.2126 + pixels[index + 1] * 0.7152 + pixels[index + 2] * 0.0722)]++;
+  }
+  const pixelCount = width * height;
+  const low = percentile(histogram, pixelCount, 0.01);
+  const high = percentile(histogram, pixelCount, 0.99);
+  const scale = 255 / Math.max(1, high - low);
+  const output = new Uint8ClampedArray(pixels.length);
+  for (let index = 0; index < pixels.length; index += 4) {
+    output[index] = (pixels[index] - low) * scale;
+    output[index + 1] = (pixels[index + 1] - low) * scale;
+    output[index + 2] = (pixels[index + 2] - low) * scale;
+    output[index + 3] = pixels[index + 3];
+  }
+  return output;
+};
+
+const equalizeColor = (pixels: Uint8ClampedArray, width: number, height: number) => {
+  const histogram = new Uint32Array(256);
+  for (let index = 0; index < pixels.length; index += 4) {
+    histogram[Math.round(pixels[index] * 0.2126 + pixels[index + 1] * 0.7152 + pixels[index + 2] * 0.0722)]++;
+  }
+  const map = new Uint8Array(256);
+  const pixelCount = width * height;
+  let cumulative = 0;
+  let firstCumulative = 0;
+  for (let value = 0; value < 256; value++) {
+    cumulative += histogram[value];
+    if (!firstCumulative && histogram[value]) firstCumulative = cumulative;
+    map[value] = Math.round(((cumulative - firstCumulative) * 255) / Math.max(1, pixelCount - firstCumulative));
+  }
+
+  const output = new Uint8ClampedArray(pixels.length);
+  for (let index = 0; index < pixels.length; index += 4) {
+    const luminance = pixels[index] * 0.2126 + pixels[index + 1] * 0.7152 + pixels[index + 2] * 0.0722;
+    const equalized = map[Math.round(luminance)];
+    const ratio = equalized / Math.max(1, luminance);
+    output[index] = pixels[index] * ratio;
+    output[index + 1] = pixels[index + 1] * ratio;
+    output[index + 2] = pixels[index + 2] * ratio;
+    output[index + 3] = pixels[index + 3];
+  }
+  return output;
+};
+
+const localContrast = (pixels: Uint8ClampedArray, width: number, height: number, amount: number) => {
+  const localAverage = blurPixels(pixels, width, height);
+  const output = new Uint8ClampedArray(pixels.length);
+  for (let index = 0; index < pixels.length; index += 4) {
+    output[index] = pixels[index] + amount * (pixels[index] - localAverage[index]);
+    output[index + 1] = pixels[index + 1] + amount * (pixels[index + 1] - localAverage[index + 1]);
+    output[index + 2] = pixels[index + 2] + amount * (pixels[index + 2] - localAverage[index + 2]);
+    output[index + 3] = pixels[index + 3];
+  }
+  return output;
+};
+
+/** Applies one of three tuned, client-side photo enhancement pipelines. */
+export const enhancePixels = (source: Uint8ClampedArray, width: number, height: number, mode: EnhancementMode = "high") => {
   if (width < 1 || height < 1 || source.length !== width * height * 4) {
     throw new Error("Invalid image pixel data");
   }
 
+  if (mode === "normal") {
+    const adjusted = new Uint8ClampedArray(source.length);
+    for (let index = 0; index < source.length; index += 4) {
+      adjusted[index] = (source[index] - 128) * 1.035 + 132;
+      adjusted[index + 1] = (source[index + 1] - 128) * 1.035 + 132;
+      adjusted[index + 2] = (source[index + 2] - 128) * 1.035 + 132;
+      adjusted[index + 3] = source[index + 3];
+    }
+    return applyUnsharpMask(adjusted, width, height, 0.45);
+  }
+
   const firstBlur = blurPixels(source, width, height);
   const denoised = new Uint8ClampedArray(source.length);
-  const histogram = new Uint32Array(256);
-  const pixelCount = width * height;
+  const noiseThreshold = mode === "nexses" ? 28 : 22;
+  const denoiseWeight = mode === "nexses" ? 0.72 : 0.62;
 
   for (let index = 0; index < source.length; index += 4) {
     const difference = (
@@ -78,7 +162,7 @@ export const enhancePixels = (source: Uint8ClampedArray, width: number, height: 
       Math.abs(source[index + 1] - firstBlur[index + 1]) +
       Math.abs(source[index + 2] - firstBlur[index + 2])
     ) / 3;
-    const blurWeight = difference < 22 ? 0.62 : 0.12;
+    const blurWeight = difference < noiseThreshold ? denoiseWeight : 0.12;
     const red = source[index] * (1 - blurWeight) + firstBlur[index] * blurWeight;
     const green = source[index + 1] * (1 - blurWeight) + firstBlur[index + 1] * blurWeight;
     const blue = source[index + 2] * (1 - blurWeight) + firstBlur[index + 2] * blurWeight;
@@ -86,36 +170,23 @@ export const enhancePixels = (source: Uint8ClampedArray, width: number, height: 
     denoised[index + 1] = green;
     denoised[index + 2] = blue;
     denoised[index + 3] = source[index + 3];
-    const luminance = Math.round(red * 0.2126 + green * 0.7152 + blue * 0.0722);
-    histogram[luminance]++;
   }
 
-  const low = percentile(histogram, pixelCount, 0.01);
-  const high = percentile(histogram, pixelCount, 0.99);
-  const contrastRange = Math.max(1, high - low);
-  const contrastScale = 255 / contrastRange;
-  const contrasted = new Uint8ClampedArray(source.length);
-
-  for (let index = 0; index < source.length; index += 4) {
-    contrasted[index] = (denoised[index] - low) * contrastScale;
-    contrasted[index + 1] = (denoised[index + 1] - low) * contrastScale;
-    contrasted[index + 2] = (denoised[index + 2] - low) * contrastScale;
-    contrasted[index + 3] = source[index + 3];
+  let contrasted = stretchContrast(denoised, width, height);
+  if (mode === "nexses") {
+    contrasted = equalizeColor(contrasted, width, height);
+    contrasted = localContrast(contrasted, width, height, 0.5);
+    contrasted = applyUnsharpMask(contrasted, width, height, 0.72);
+    contrasted = applyUnsharpMask(contrasted, width, height, 0.52);
+    return applyUnsharpMask(contrasted, width, height, 0.34);
   }
 
-  const sharpenBlur = blurPixels(contrasted, width, height);
-  const result = new Uint8ClampedArray(source.length);
-  for (let index = 0; index < source.length; index += 4) {
-    result[index] = contrasted[index] + 0.65 * (contrasted[index] - sharpenBlur[index]);
-    result[index + 1] = contrasted[index + 1] + 0.65 * (contrasted[index + 1] - sharpenBlur[index + 1]);
-    result[index + 2] = contrasted[index + 2] + 0.65 * (contrasted[index + 2] - sharpenBlur[index + 2]);
-    result[index + 3] = source[index + 3];
-  }
-  return result;
+  contrasted = applyUnsharpMask(contrasted, width, height, 0.65);
+  return applyUnsharpMask(contrasted, width, height, 0.42);
 };
 
-export const enhancePixelsInWorker = (pixels: Uint8ClampedArray, width: number, height: number) => {
-  if (typeof Worker === "undefined") return Promise.resolve(enhancePixels(pixels, width, height));
+export const enhancePixelsInWorker = (pixels: Uint8ClampedArray, width: number, height: number, mode: EnhancementMode) => {
+  if (typeof Worker === "undefined") return Promise.resolve(enhancePixels(pixels, width, height, mode));
 
   return new Promise<Uint8ClampedArray>((resolve, reject) => {
     const worker = new Worker(new URL("../workers/enhancePhoto.worker.ts", import.meta.url), { type: "module" });
@@ -128,7 +199,7 @@ export const enhancePixelsInWorker = (pixels: Uint8ClampedArray, width: number, 
       reject(new Error("Photo enhancement could not finish in this browser"));
     };
     const copy = pixels.slice().buffer;
-    worker.postMessage({ pixels: copy, width, height }, [copy]);
+    worker.postMessage({ pixels: copy, width, height, mode }, [copy]);
   });
 };
 
@@ -156,12 +227,12 @@ export const canvasToBlob = (canvas: HTMLCanvasElement, type: string, quality: n
     }, type, quality);
   });
 
-export const enhancePhotoFile = async (file: File) => {
+export const enhancePhotoFile = async (file: File, mode: EnhancementMode) => {
   const canvas = await createPhotoCanvas(file);
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) throw new Error("Canvas processing is not available in this browser");
   const image = context.getImageData(0, 0, canvas.width, canvas.height);
-  const processed = await enhancePixelsInWorker(image.data, canvas.width, canvas.height);
+  const processed = await enhancePixelsInWorker(image.data, canvas.width, canvas.height, mode);
   image.data.set(processed);
   context.putImageData(image, 0, 0);
   return { blob: await canvasToBlob(canvas, "image/jpeg", 0.94), width: canvas.width, height: canvas.height };

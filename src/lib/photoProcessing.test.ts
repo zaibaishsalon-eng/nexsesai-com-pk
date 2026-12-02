@@ -40,4 +40,23 @@ describe("browser photo processing", () => {
     expect(result[16]).toBe(255);
     expect(result[19]).toBe(255);
   });
+
+  it("produces different processing strengths for normal, high, and Nexses modes", () => {
+    const pixels = new Uint8ClampedArray(5 * 5 * 4);
+    for (let index = 0; index < pixels.length; index += 4) {
+      const pixel = index / 4;
+      pixels[index] = 45 + pixel * 4;
+      pixels[index + 1] = 70 + pixel * 3;
+      pixels[index + 2] = 105 + pixel * 2;
+      pixels[index + 3] = 255;
+    }
+    pixels[48] = 250;
+    pixels[49] = 245;
+    pixels[50] = 220;
+    const normal = enhancePixels(pixels, 5, 5, "normal");
+    const high = enhancePixels(pixels, 5, 5, "high");
+    const nexs = enhancePixels(pixels, 5, 5, "nexses");
+    expect(Array.from(normal)).not.toEqual(Array.from(high));
+    expect(Array.from(high)).not.toEqual(Array.from(nexs));
+  });
 });

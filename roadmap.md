@@ -23,6 +23,12 @@
 - [ ] Add Photo Compress with drag-and-drop upload, quality selection, size comparison, and download.
 - [ ] Add session-memory OpenAI/Gemini chat keys while preserving existing saved chat history and quota-safe fallback.
 - [ ] Test photo processing and verify the core browser flows.
+- [ ] Fix prompt model/category filtering so every prompt retains a distinct, relevant thumbnail.
+- [ ] Add Normal, High, and Nexses Ultra enhancement modes with selectable processing strength.
+
+# Payment handoff and update notice
+- [ ] Preserve the existing EasyPaisa/JazzCash popup and phone number; add the provided transaction-ID email to step 3.
+- [ ] Replace the floating update notice with “BIG UPDATE · 1 JANUARY”.
 
 # Free visitor-growth steps
 - [x] Add the sitemap address to the served robots.txt and update the saved growth plan to prioritize free steps; hold ads until customers pay or return.
