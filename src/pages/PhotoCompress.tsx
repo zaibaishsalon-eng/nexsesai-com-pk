@@ -28,11 +28,18 @@ const PhotoCompress = () => {
   const [errorText, setErrorText] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const requestId = useRef(0);
+  const compressedUrlRef = useRef<string | null>(null);
 
   useEffect(() => () => {
     requestId.current++;
-    if (compressedUrl) URL.revokeObjectURL(compressedUrl);
-  }, [compressedUrl]);
+    if (compressedUrlRef.current) URL.revokeObjectURL(compressedUrlRef.current);
+  }, []);
+
+  const replaceCompressedUrl = (url: string | null) => {
+    if (compressedUrlRef.current) URL.revokeObjectURL(compressedUrlRef.current);
+    compressedUrlRef.current = url;
+    setCompressedUrl(url);
+  };
 
   const compress = async (selected: File, level: CompressionQuality, replaceFile = false) => {
     requestId.current++;
@@ -43,8 +50,7 @@ const PhotoCompress = () => {
     if (replaceFile) {
       setFile(selected);
       setCompressedSize(null);
-      if (compressedUrl) URL.revokeObjectURL(compressedUrl);
-      setCompressedUrl(null);
+      replaceCompressedUrl(null);
     }
     try {
       await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
@@ -52,8 +58,7 @@ const PhotoCompress = () => {
       setProgressLabel("Reducing file size…");
       const result = await compressPhotoFile(selected, level);
       if (requestId.current !== activeRequest) return;
-      if (compressedUrl) URL.revokeObjectURL(compressedUrl);
-      setCompressedUrl(URL.createObjectURL(result.blob));
+      replaceCompressedUrl(URL.createObjectURL(result.blob));
       setCompressedSize(result.blob.size);
     } catch (error) {
       if (requestId.current === activeRequest) {

@@ -250,12 +250,12 @@ const Index = () => {
             variant="outline"
             className="fixed bottom-5 left-5 z-50 glass border-accent/40 text-accent hover:text-accent rounded-full shadow-lg"
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-4 h-4 mr-1.5" /> BIG UPDATE · 1 JANUARY
           </Button>
         </DialogTrigger>
         <DialogContent className="glass max-w-lg">
           <DialogHeader>
-            <DialogTitle className="sr-only">Next update</DialogTitle>
+            <DialogTitle className="sr-only">Big update on 1 January</DialogTitle>
           </DialogHeader>
           <div className="py-10 text-center">
             <div className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-4">Coming soon</div>
@@ -269,7 +269,7 @@ const Index = () => {
                 textShadow: "0 0 30px rgba(230,179,37,0.35)",
               }}
             >
-              NEXT UPDATE<br />18 TO 19 JULY
+              BIG UPDATE<br />1 JANUARY
             </div>
           </div>
         </DialogContent>

@@ -152,7 +152,7 @@ const PaymentDialog = ({
             <ol className="text-sm text-muted-foreground space-y-2 list-decimal list-inside">
               <li>Open your {method === "easypaisa" ? "EasyPaisa" : "JazzCash"} app.</li>
               <li>Send <span className="text-foreground font-medium">${price}</span> (PKR equivalent) to the number above.</li>
-              <li>Share the transaction ID with us — your {planName} subscription will be activated.</li>
+              <li>Send your transaction ID to <a className="text-primary underline underline-offset-2" href="mailto:ameer802917@gmail.com">ameer802917@gmail.com</a> — your {planName} subscription will be activated.</li>
             </ol>
             <Button variant="ghost" size="sm" className="w-full" onClick={() => setMethod(null)}>
               ← Choose a different method

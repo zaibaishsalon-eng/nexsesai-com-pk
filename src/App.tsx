@@ -22,6 +22,7 @@ import VirtualTryOn from "./pages/VirtualTryOn.tsx";
 import VideoGenerator from "./pages/VideoGenerator.tsx";
 import ImageGenerator from "./pages/ImageGenerator.tsx";
 import PromptLibrary from "./pages/PromptLibrary.tsx";
+import PhotoCompress from "./pages/PhotoCompress.tsx";
 
 
 
@@ -54,6 +55,7 @@ const App = () => (
               <Route path="/3d-model" element={<ProtectedRoute><ThreeDModel /></ProtectedRoute>} />
               <Route path="/restore-photo" element={<ProtectedRoute><RestorePhoto /></ProtectedRoute>} />
               <Route path="/enhance-photo" element={<ProtectedRoute><EnhancePhoto /></ProtectedRoute>} />
+              <Route path="/photo-compress" element={<ProtectedRoute><PhotoCompress /></ProtectedRoute>} />
               <Route path="/watermark-remover" element={<ProtectedRoute><WatermarkRemover /></ProtectedRoute>} />
               <Route path="/id-photo" element={<ProtectedRoute><IdPhotoMaker /></ProtectedRoute>} />
               <Route path="/virtual-tryon" element={<ProtectedRoute><VirtualTryOn /></ProtectedRoute>} />

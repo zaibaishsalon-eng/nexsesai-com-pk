@@ -151,6 +151,7 @@ export const AppShell = ({ children, currentConvId, onSelectConv, onNewConv }: {
       { to: "/background", label: "AI Background Changer", icon: Wand2 },
       { to: "/object-remover", label: "AI Object Remover", icon: Eraser },
       { to: "/enhance-photo", label: "Enhance Photo", icon: Zap },
+      { to: "/photo-compress", label: "Photo Compress", icon: ImageIcon },
       { to: "/watermark-remover", label: "Watermark Remover", icon: Droplets },
       { to: "/3d-model", label: "AI 3D Model", icon: Box, soon: true },
       { to: "/images", label: "Images", icon: ImageIcon },
