@@ -6,6 +6,7 @@ type StreamOptions = {
   apiKey: string;
   messages: DirectChatMessage[];
   maxTokens: number;
+  deepSearch?: boolean;
   signal: AbortSignal;
   onToken: (token: string) => void;
 };
@@ -22,7 +23,7 @@ const getToken = (provider: DirectChatProvider, payload: unknown) => {
   return (data.candidates?.[0]?.content?.parts ?? []).map((part: { text?: string }) => part.text ?? "").join("");
 };
 
-export const streamDirectChat = async ({ provider, apiKey, messages, maxTokens, signal, onToken }: StreamOptions) => {
+export const streamDirectChat = async ({ provider, apiKey, messages, maxTokens, deepSearch = false, signal, onToken }: StreamOptions) => {
   const trimmedKey = apiKey.trim();
   if (!trimmedKey) throw new Error("Enter a personal API key first");
 
@@ -32,19 +33,20 @@ export const streamDirectChat = async ({ provider, apiKey, messages, maxTokens, 
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (provider === "openai") headers.Authorization = `Bearer ${trimmedKey}`;
   else headers["x-goog-api-key"] = trimmedKey;
+  const systemPrompt = `You are Nexses, a helpful and clear AI assistant. Answer accurately and format responses in readable markdown.${deepSearch ? " Use deep search mode: reason carefully, consider multiple angles, and return a thorough, well-structured response." : ""}`;
 
   const body = provider === "openai"
     ? {
         model: "gpt-4o-mini",
         messages: [
-          { role: "system", content: "You are Nexses, a helpful and clear AI assistant. Answer accurately and format responses in readable markdown." },
+          { role: "system", content: systemPrompt },
           ...messages,
         ],
         max_tokens: Math.min(8192, Math.max(256, Math.floor(maxTokens))),
         stream: true,
       }
     : {
-        systemInstruction: { parts: [{ text: "You are Nexses, a helpful and clear AI assistant. Answer accurately and format responses in readable markdown." }] },
+        systemInstruction: { parts: [{ text: systemPrompt }] },
         contents: messages.map((message) => ({
           role: message.role === "assistant" ? "model" : "user",
           parts: [{ text: message.content }],

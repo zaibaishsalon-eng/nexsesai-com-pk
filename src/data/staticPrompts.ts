@@ -317,10 +317,10 @@ const VARIATIONS: Record<PromptCategory, { label: string; suffix: string }[]> = 
 
 /**
  * Multiplies the seed prompts by their category variations.
- * 12 base prompts x 18 variations = 216 cards, generated at runtime.
+ * Seed prompts are multiplied by their category-specific style variations at runtime.
  */
 export function generatePrompts(basePrompts: BasePrompt[] = BASE_PROMPTS): PromptItem[] {
-  const logoPreview = (seed: number, title: string) => {
+  const logoPreview = (seed: number, title: string, variation: string) => {
     const palette = ["#46E4DC", "#FF74A8", "#B895FF", "#F5C45E", "#70D8A5", "#6CA7FF"];
     const primary = palette[seed % palette.length];
     const secondary = palette[(seed + 3) % palette.length];
@@ -331,13 +331,14 @@ export function generatePrompts(basePrompts: BasePrompt[] = BASE_PROMPTS): Promp
       : seed % 3 === 1
         ? `<path d="M160 60 218 94v52l-58 34-58-34V94z" fill="none" stroke="${primary}" stroke-width="10"/><path d="m132 137 28-50 28 50-28 17z" fill="${secondary}"/>`
         : `<rect x="110" y="70" width="100" height="100" rx="25" fill="none" stroke="${primary}" stroke-width="10"/><path d="M130 145V95l30 31 30-31v50" fill="none" stroke="${secondary}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 320 200"><rect width="320" height="200" fill="#111722"/><circle cx="25" cy="25" r="110" fill="${primary}" opacity=".1"/><circle cx="295" cy="180" r="80" fill="${secondary}" opacity=".08"/><g transform="translate(0 0)">${shape}</g><text x="160" y="178" text-anchor="middle" fill="#E7EDF5" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">${monogram} · BRAND MARK</text></svg>`;
+    const styleName = variation.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").toUpperCase();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 320 200"><rect width="320" height="200" fill="#111722"/><circle cx="25" cy="25" r="110" fill="${primary}" opacity=".1"/><circle cx="295" cy="180" r="80" fill="${secondary}" opacity=".08"/><text x="160" y="28" text-anchor="middle" fill="${primary}" font-family="Arial,sans-serif" font-size="10" letter-spacing="2">${styleName}</text><g transform="translate(0 0)">${shape}</g><text x="160" y="178" text-anchor="middle" fill="#E7EDF5" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">${monogram} · BRAND MARK</text></svg>`;
     return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
   };
 
   const thumbnailFor = (base: BasePrompt, variation: string, seed: number) => {
     const content = `${base.title} ${base.prompt}`;
-    if (/logo|brand|identity|brand mark/i.test(content)) return logoPreview(seed, base.title);
+    if (/logo|brand|identity|brand mark/i.test(content)) return logoPreview(seed, base.title, variation);
 
     const tagRules: [RegExp, string][] = [
       [/portrait|founder|person|people|human|character/i, "portrait, diverse, professional"],

@@ -236,6 +236,7 @@ const Chat = () => {
           apiKey: directApiKey,
           messages: newMsgs.map(({ role, content }) => ({ role, content })),
           maxTokens: Number(localStorage.getItem("nexses-max-tokens") ?? 2048),
+          deepSearch,
           signal: controller.signal,
           onToken,
         });
@@ -417,7 +418,7 @@ const Chat = () => {
                 {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Paperclip className="w-4 h-4" />}
               </Button>
               <Button onClick={() => (proLocked && !deepSearch ? setUpgradeOpen(true) : setDeepSearch((v) => !v))} size="sm" variant={deepSearch ? "default" : "ghost"}
-                className={`shrink-0 gap-1.5 deep-toggle ${deepSearch ? "deep-toggle-on" : ""}`} title="Deep Search uses a stronger reasoning model"><Telescope className="w-4 h-4" /> Deep Search</Button>
+                className={`shrink-0 gap-1.5 deep-toggle ${deepSearch ? "deep-toggle-on" : ""}`} title="Deep Search uses a stronger reasoning model"><Telescope className="w-4 h-4" /><span className="hidden sm:inline">Deep Search</span></Button>
               <Select value={model} onValueChange={chooseModel}>
                 <SelectTrigger className="w-[132px] h-9 shrink-0 bg-transparent border-border/60 text-xs"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -464,7 +465,7 @@ const Chat = () => {
               <Textarea value={input} onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
                 placeholder={listening ? "Listening…" : deepSearch ? "Ask deeply…" : "Message Nexses…"} rows={1}
-                className="resize-none bg-transparent border-0 focus-visible:ring-0 min-h-[44px] max-h-40" />
+                className="min-w-0 flex-1 resize-none bg-transparent border-0 focus-visible:ring-0 min-h-[44px] max-h-40" />
               <Button onClick={toggleVoice} size="icon" variant={listening ? "default" : "ghost"} className={`shrink-0 btn-glow-hover ${listening ? "bg-destructive text-destructive-foreground animate-pulse" : ""}`} title={listening ? "Stop voice input" : "Voice input"}>
                 {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
               </Button>
