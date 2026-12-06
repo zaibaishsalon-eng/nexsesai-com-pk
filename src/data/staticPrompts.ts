@@ -320,40 +320,62 @@ const VARIATIONS: Record<PromptCategory, { label: string; suffix: string }[]> = 
  * Seed prompts are multiplied by their category-specific style variations at runtime.
  */
 export function generatePrompts(basePrompts: BasePrompt[] = BASE_PROMPTS): PromptItem[] {
-  const logoPreview = (seed: number, title: string, variation: string) => {
-    const palette = ["#46E4DC", "#FF74A8", "#B895FF", "#F5C45E", "#70D8A5", "#6CA7FF"];
-    const primary = palette[seed % palette.length];
-    const secondary = palette[(seed + 3) % palette.length];
-    const words = title.replace(/logo|brand|mark|visual|design/gi, "").trim().split(/\s+/).filter(Boolean);
-    const monogram = (words.slice(0, 2).map((word) => word[0]).join("") || "N").toUpperCase();
-    const shape = seed % 3 === 0
-      ? `<circle cx="160" cy="120" r="58" fill="none" stroke="${primary}" stroke-width="10"/><path d="M130 140 160 78l30 62-30 20z" fill="${secondary}"/>`
-      : seed % 3 === 1
-        ? `<path d="M160 60 218 94v52l-58 34-58-34V94z" fill="none" stroke="${primary}" stroke-width="10"/><path d="m132 137 28-50 28 50-28 17z" fill="${secondary}"/>`
-        : `<rect x="110" y="70" width="100" height="100" rx="25" fill="none" stroke="${primary}" stroke-width="10"/><path d="M130 145V95l30 31 30-31v50" fill="none" stroke="${secondary}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const styleName = variation.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").toUpperCase();
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 320 200"><rect width="320" height="200" fill="#111722"/><circle cx="25" cy="25" r="110" fill="${primary}" opacity=".1"/><circle cx="295" cy="180" r="80" fill="${secondary}" opacity=".08"/><text x="160" y="28" text-anchor="middle" fill="${primary}" font-family="Arial,sans-serif" font-size="10" letter-spacing="2">${styleName}</text><g transform="translate(0 0)">${shape}</g><text x="160" y="178" text-anchor="middle" fill="#E7EDF5" font-family="Arial,sans-serif" font-size="13" letter-spacing="2">${monogram} · BRAND MARK</text></svg>`;
-    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-  };
-
+  const escapeXml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const thumbnailFor = (base: BasePrompt, variation: string, seed: number) => {
-    const content = `${base.title} ${base.prompt}`;
-    if (/logo|brand|identity|brand mark/i.test(content)) return logoPreview(seed, base.title, variation);
-
-    const tagRules: [RegExp, string][] = [
-      [/portrait|founder|person|people|human|character/i, "portrait, diverse, professional"],
-      [/car|vehicle|automotive|sports car/i, "sports car, street, automotive"],
-      [/astronaut|space|galaxy|nebula/i, "astronaut, galaxy, space"],
-      [/cabin|mountain|forest|nature/i, "mountain cabin, landscape, forest"],
-      [/market|street|cyberpunk|city/i, "night city, street market, neon"],
-      [/headphone|product|studio|commercial/i, "product photography, studio"],
-      [/code|react|typescript|python|sql|software|developer|debug/i, "developer, computer, code"],
-      [/email|blog|story|writer|social|copy|seo|text/i, "writer, notebook, desk"],
+    const palette = [
+      ["#101B30", "#203A59", "#45D9D0", "#9A7BFF", "#FF79A8"],
+      ["#17202C", "#324254", "#F4C56A", "#75D99F", "#73AFFF"],
+      ["#20152D", "#49304E", "#F47F78", "#6BD4E8", "#E7A8F5"],
+      ["#132B2A", "#28504A", "#87DAA5", "#F1C96D", "#77C7F5"],
+      ["#28201A", "#514034", "#F5A66C", "#D885B7", "#8EBCF5"],
+      ["#1A2138", "#39466B", "#81A9FF", "#B890FF", "#70DEC7"],
     ];
-    const subject = tagRules.find(([pattern]) => pattern.test(content))?.[1]
-      ?? (base.category === "Images" ? "cinematic art, illustration" : base.category === "Coding" ? "computer, software, developer" : "creative writing, notebook");
-    const style = variation.toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim().replace(/\s+/g, ",");
-    return `https://loremflickr.com/800/500/${encodeURIComponent(`${subject},${style}`)}?lock=${seed}`;
+    const [background, deep, accent, secondary, highlight] = palette[seed % palette.length];
+    const content = `${base.title} ${base.prompt}`;
+    const logo = /logo|brand|identity|brand mark/i.test(content);
+    const portrait = /portrait|founder|person|people|human|character/i.test(content);
+    const title = escapeXml(base.title.slice(0, 44));
+    const style = escapeXml(variation.toUpperCase());
+    const initials = (base.title.replace(/logo|brand|mark|visual|design/gi, "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("") || "N").toUpperCase();
+    const skin = ["#DFA77E", "#A96849", "#F0C3A0", "#80543F", "#C98D69", "#E4B68D"][seed % 6];
+    const hair = ["#24202A", "#6B392C", "#B57B3A", "#D8D5D0", "#523A31", "#252D3A"][Math.floor(seed / 2) % 6];
+    const jacket = [accent, secondary, highlight, "#546A92"][Math.floor(seed / 3) % 4];
+    const motif = Array.from({ length: 7 }, (_, index) => {
+      const x = 70 + ((seed * 29 + index * 97) % 660);
+      const y = 62 + ((seed * 17 + index * 53) % 260);
+      const radius = 2 + ((seed + index) % 5);
+      return `<circle cx="${x}" cy="${y}" r="${radius}" fill="${index % 2 ? secondary : highlight}" opacity=".58"/>`;
+    }).join("");
+
+    let subject = "";
+    if (logo) {
+      const mark = seed % 3 === 0
+        ? `<circle cx="400" cy="250" r="105" fill="none" stroke="${accent}" stroke-width="18"/><path d="M350 285 400 155l50 130-50 35z" fill="${secondary}"/>`
+        : seed % 3 === 1
+          ? `<path d="m400 135 116 67v96l-116 67-116-67v-96z" fill="none" stroke="${accent}" stroke-width="18"/><path d="m345 275 55-95 55 95-55 34z" fill="${secondary}"/>`
+          : `<rect x="305" y="155" width="190" height="190" rx="45" fill="none" stroke="${accent}" stroke-width="18"/><path d="M345 290V205l55 50 55-50v85" fill="none" stroke="${secondary}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>`;
+      subject = `<circle cx="400" cy="242" r="165" fill="${accent}" opacity=".08"/>${mark}<text x="400" y="405" text-anchor="middle" fill="#F2F4FA" font-family="Arial,sans-serif" font-size="28" letter-spacing="6">${escapeXml(initials)} · BRAND</text>`;
+    } else if (portrait) {
+      const glasses = seed % 2 === 0 ? `<path d="M350 215h36m28 0h36" stroke="${deep}" stroke-width="8" stroke-linecap="round"/>` : "";
+      subject = `<path d="M245 455q12-125 155-125t155 125v45H245z" fill="${jacket}"/><rect x="365" y="280" width="70" height="78" rx="25" fill="${skin}"/><ellipse cx="400" cy="218" rx="96" ry="116" fill="${skin}"/><path d="M302 221q-18-125 98-133 121 8 100 139-22-70-65-84-50 57-132 50z" fill="${hair}"/><ellipse cx="365" cy="224" rx="7" ry="10" fill="#25232A"/><ellipse cx="435" cy="224" rx="7" ry="10" fill="#25232A"/>${glasses}<path d="M378 278q22 15 44 0" fill="none" stroke="#8B4F46" stroke-width="6" stroke-linecap="round"/><circle cx="290" cy="250" r="16" fill="${secondary}" opacity=".7"/><circle cx="515" cy="176" r="24" fill="${accent}" opacity=".6"/>`;
+    } else if (/car|vehicle|automotive|sports car/i.test(content)) {
+      subject = `<path d="M105 325 162 300l75-98q22-26 57-26h174q30 0 52 24l72 99 54 28v73H105z" fill="${accent}"/><path d="m265 207-65 86h117v-97h-25q-16 0-27 11zm76-11v97h211l-66-78q-11-19-35-19z" fill="${deep}"/><circle cx="248" cy="390" r="48" fill="#121720" stroke="${highlight}" stroke-width="13"/><circle cx="545" cy="390" r="48" fill="#121720" stroke="${highlight}" stroke-width="13"/><path d="M110 445h580" stroke="${secondary}" stroke-width="8" stroke-dasharray="30 22" opacity=".8"/>`;
+    } else if (/astronaut|space|galaxy|nebula/i.test(content)) {
+      subject = `<circle cx="590" cy="175" r="98" fill="${secondary}" opacity=".75"/><circle cx="590" cy="175" r="72" fill="${highlight}" opacity=".45"/><circle cx="590" cy="175" r="43" fill="${background}" opacity=".8"/><circle cx="400" cy="260" r="102" fill="${deep}" stroke="${accent}" stroke-width="16"/><path d="M343 355q57-68 114 0l44 100H299z" fill="${accent}"/><ellipse cx="400" cy="252" rx="58" ry="66" fill="${highlight}"/><ellipse cx="400" cy="253" rx="42" ry="47" fill="${deep}"/><path d="M377 260q24-18 48 0" stroke="${secondary}" stroke-width="12" stroke-linecap="round"/>`;
+    } else if (/cabin|mountain|forest|nature/i.test(content)) {
+      subject = `<path d="M70 420 252 185l105 126 116-172 257 281z" fill="${deep}"/><path d="m252 185 44 53-47-10-43 26zM473 139l58 99-59-22-52 23z" fill="${highlight}" opacity=".8"/><path d="m315 375 86-75 87 75v92H315z" fill="${accent}"/><path d="m295 382 106-94 108 94" fill="none" stroke="${secondary}" stroke-width="22" stroke-linejoin="round"/><rect x="375" y="405" width="42" height="62" fill="${background}"/><circle cx="580" cy="300" r="32" fill="${highlight}" opacity=".8"/>`;
+    } else if (/market|street|cyberpunk|city/i.test(content)) {
+      subject = `<path d="M70 475V235h120v240M215 475V155h150v320M385 475V205h115v270M520 475V115h205v360" fill="${deep}" stroke="${secondary}" stroke-width="8"/><rect x="250" y="205" width="82" height="34" rx="8" fill="${accent}"/><rect x="565" y="170" width="116" height="42" rx="8" fill="${highlight}"/><rect x="110" y="287" width="44" height="54" fill="${highlight}"/><rect x="260" y="285" width="52" height="88" fill="${secondary}"/><path d="M170 420h50m194-82h62m87-59h73" stroke="${accent}" stroke-width="12" stroke-linecap="round"/>`;
+    } else if (base.category === "Coding") {
+      subject = `<rect x="135" y="120" width="530" height="320" rx="24" fill="#10141F" stroke="${accent}" stroke-width="14"/><rect x="157" y="145" width="486" height="260" rx="10" fill="${deep}"/><circle cx="185" cy="170" r="7" fill="${highlight}"/><circle cx="210" cy="170" r="7" fill="${secondary}"/><circle cx="235" cy="170" r="7" fill="${accent}"/>${Array.from({ length: 6 }, (_, index) => `<rect x="190" y="210" width="${130 + ((seed + index * 37) % 250)}" height="10" rx="5" y="${210 + index * 28}" fill="${[accent, secondary, highlight][(seed + index) % 3]}" opacity=".${7 + index % 3}"/>`).join("")}<path d="M315 455h170m-135-16v24m100-24v24" stroke="${accent}" stroke-width="12" stroke-linecap="round"/>`;
+    } else if (base.category === "Text") {
+      subject = `<rect x="205" y="95" width="390" height="360" rx="20" fill="#F0E8D8" transform="rotate(-4 400 275)"/><rect x="244" y="145" width="220" height="22" rx="10" fill="${accent}" transform="rotate(-4 400 275)"/>${Array.from({ length: 6 }, (_, index) => `<path d="M250 ${205 + index * 34}h${280 + (seed + index * 19) % 80}" stroke="${index === 2 ? secondary : "#A6A3A0"}" stroke-width="10" stroke-linecap="round"/>`).join("")}<path d="M515 145 635 255l-65 72-120-110z" fill="${secondary}"/><path d="m524 164 83 77" stroke="${highlight}" stroke-width="15"/>`;
+    } else {
+      subject = `<circle cx="400" cy="245" r="154" fill="${deep}" stroke="${accent}" stroke-width="8"/><path d="M270 310q130-190 260 0-130 120-260 0z" fill="${secondary}"/><circle cx="400" cy="265" r="60" fill="${highlight}"/><path d="M315 355h170" stroke="${accent}" stroke-width="14" stroke-linecap="round"/>`;
+    }
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><defs><linearGradient id="g${seed}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${background}"/><stop offset="1" stop-color="${deep}"/></linearGradient><radialGradient id="r${seed}"><stop offset="0" stop-color="${accent}" stop-opacity=".36"/><stop offset="1" stop-color="${background}" stop-opacity="0"/></radialGradient></defs><rect width="800" height="500" fill="url(#g${seed})"/><rect width="800" height="500" fill="url(#r${seed})"/>${motif}${subject}<text x="30" y="42" fill="${highlight}" font-family="Arial,sans-serif" font-size="15" letter-spacing="3">${style}</text><text x="770" y="476" text-anchor="end" fill="#E7EDF5" opacity=".8" font-family="Arial,sans-serif" font-size="13">${title} · ${seed}</text></svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
   };
 
   const items: PromptItem[] = [];
