@@ -34,10 +34,7 @@ const faqs = [
 const credits = [
   { label: "Founder & Creator", value: "Ameer Ali Sajid", lead: true },
   { label: "Launch Date", value: "8 May 2026", lead: false },
-  { label: "Development Team", value: "Sky Aid", lead: false },
-  { label: "Project Director", value: "Sajid Ali", lead: false },
-  { label: "Co-Powered By", value: "Sajid Ali", lead: false },
-  { label: "Lead UI/UX Artist", value: "Ameera", lead: false },
+ 
 ];
 
 
@@ -112,8 +109,8 @@ const Index = () => {
               <Button asChild size="lg" variant="outline" className="glass"><a href="#demo">See it live</a></Button>
             </div>
             <div className="flex items-center gap-6 pt-4 text-xs text-muted-foreground">
-              <div>⭐ 4.9 / 5 user rating</div>
-              <div>50,000+ creators</div>
+              <div>12+ Free AI Tools</div>
+              <div>100% Free to Use</div>
             </div>
           </div>
           <div className="relative flex justify-center">
